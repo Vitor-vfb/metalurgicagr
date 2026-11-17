@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { UserPlus, Check, Search } from "lucide-react";
+import { UserPlus, Check, Search, Eye, EyeOff } from "lucide-react";
 import type { Area, Usuario, UserRole } from "@/types/database";
 import { atualizarPermissaoUsuario } from "@/services/admin.service";
 import { Card } from "@/components/ui/Card";
@@ -44,9 +44,11 @@ export function AdminUsuariosTab({
   const [novoNome, setNovoNome] = useState("");
   const [novoEmail, setNovoEmail] = useState("");
   const [novaSenha, setNovaSenha] = useState("");
+  const [showNovaSenha, setShowNovaSenha] = useState(false);
   const [novoRole, setNovoRole] = useState<UserRole>("colaborador");
   const [novaAreaUser, setNovaAreaUser] = useState("");
   const [creatingUser, setCreatingUser] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   useEffect(() => {
     const drafts: Record<string, UserDraft> = {};
@@ -140,8 +142,15 @@ export function AdminUsuariosTab({
 
   async function handleCreateUser(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setModalError(null);
+
+    if (novaSenha.length < 6) {
+      setModalError("A senha deve ter no mínimo 6 caracteres.");
+      return;
+    }
+
     if (novoRole === "gestor" && !novaAreaUser) {
-      onFeedback("error", "Selecione uma área para o perfil Gestor.");
+      setModalError("Selecione uma área para o perfil Gestor.");
       return;
     }
 
@@ -161,18 +170,26 @@ export function AdminUsuariosTab({
 
       const result = await response.json();
       if (!response.ok) {
-        onFeedback("error", result.error ?? "Erro ao cadastrar usuário.");
+        const msg = result.error ?? "Erro ao cadastrar usuário.";
+        setModalError(msg);
+        onFeedback("error", msg);
         return;
       }
 
       setNovoNome("");
       setNovoEmail("");
       setNovaSenha("");
+      setShowNovaSenha(false);
       setNovoRole("colaborador");
       setNovaAreaUser("");
+      setModalError(null);
       setModalOpen(false);
       onFeedback("success", "Usuário cadastrado com sucesso.");
       await onRefresh();
+    } catch {
+      const msg = "Falha de conexão ao tentar cadastrar o usuário.";
+      setModalError(msg);
+      onFeedback("error", msg);
     } finally {
       setCreatingUser(false);
     }
@@ -424,24 +441,28 @@ export function AdminUsuariosTab({
       {/* MODAL DE NOVO CADASTRO */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setModalError(null);
+        }}
         maxWidth="lg"
         title={
           <h2 className="text-base font-bold text-[#292D30]">
-            Cadastrar Novo Funcionário
+            Cadastrar Novo Usuário
           </h2>
         }
       >
         <form onSubmit={handleCreateUser} className="space-y-3.5">
           <div className="space-y-1">
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-600">
-              Nome Completo
+              Nome Completo *
             </label>
             <input
               type="text"
               required
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
+              placeholder="Nome completo do colaborador"
               className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
             />
           </div>
@@ -449,30 +470,47 @@ export function AdminUsuariosTab({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-600">
-                E-mail
+                E-mail Corporativo *
               </label>
               <input
                 type="email"
                 required
                 value={novoEmail}
                 onChange={(e) => setNovoEmail(e.target.value)}
+                placeholder="nome@metalurgicagr.com.br"
                 className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
               />
             </div>
 
             <div className="space-y-1">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-600">
-                Senha Inicial
+                Senha Inicial *
               </label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={novaSenha}
-                onChange={(e) => setNovaSenha(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
-                className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
-              />
+              <div className="relative flex items-center">
+                <input
+                  type={showNovaSenha ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={novaSenha}
+                  onChange={(e) => setNovaSenha(e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                  className="w-full h-10 pl-3 pr-10 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNovaSenha((prev) => !prev)}
+                  aria-label={
+                    showNovaSenha ? "Ocultar senha" : "Mostrar senha"
+                  }
+                  className="absolute right-2 p-1.5 rounded-md text-gray-400 hover:text-[#292D30] hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  {showNovaSenha ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -486,7 +524,7 @@ export function AdminUsuariosTab({
                 onChange={(e) => setNovoRole(e.target.value as UserRole)}
                 className="w-full h-10 px-2.5 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
               >
-                <option value="colaborador">Colaborador</option>
+                <option value="colaborador">Colaborador / Operação</option>
                 <option value="gestor">Gestor</option>
                 <option value="diretoria">Diretoria</option>
               </select>
@@ -511,12 +549,21 @@ export function AdminUsuariosTab({
             </div>
           </div>
 
+          {modalError && (
+            <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+              {modalError}
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
             <Button
               type="button"
               variant="secondary"
               size="sm"
-              onClick={() => setModalOpen(false)}
+              onClick={() => {
+                setModalOpen(false);
+                setModalError(null);
+              }}
             >
               Cancelar
             </Button>

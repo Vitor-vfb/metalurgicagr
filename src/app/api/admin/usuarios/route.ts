@@ -30,9 +30,16 @@ export async function POST(request: Request) {
 
     const area_id: string | null = body.area_id || null;
 
-    if (!nome || !email || password.length < 6) {
+    if (!nome || !email) {
       return NextResponse.json(
-        { error: "Informe nome, e-mail e senha (mínimo 6 caracteres)." },
+        { error: "Informe o nome completo e o e-mail corporativo." },
+        { status: 400 }
+      );
+    }
+
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: "A senha deve ter no mínimo 6 caracteres." },
         { status: 400 }
       );
     }
@@ -63,23 +70,37 @@ export async function POST(request: Request) {
         email,
         password,
         email_confirm: true,
-        user_metadata: { nome, role },
+        user_metadata: { nome, role, area_id },
       });
 
     if (createError || !createdAuth.user) {
-      return NextResponse.json(
-        { error: createError?.message ?? "Erro ao criar usuário no Auth." },
-        { status: 400 }
-      );
+      const msg = (createError?.message ?? "").toLowerCase();
+      let errorPt = createError?.message ?? "Erro ao criar usuário no Auth.";
+      if (
+        msg.includes("already") ||
+        msg.includes("exists") ||
+        msg.includes("duplicate")
+      ) {
+        errorPt = "Este e-mail já está cadastrado no sistema.";
+      } else if (msg.includes("password") || msg.includes("6 characters")) {
+        errorPt = "A senha deve ter no mínimo 6 caracteres.";
+      } else if (msg.includes("email")) {
+        errorPt = "Informe um e-mail corporativo válido.";
+      }
+
+      return NextResponse.json({ error: errorPt }, { status: 400 });
     }
 
-    const { error: upsertError } = await adminClient.from("usuarios").upsert({
-      id: createdAuth.user.id,
-      nome,
-      email,
-      role,
-      area_id,
-    });
+    const { error: upsertError } = await adminClient.from("usuarios").upsert(
+      {
+        id: createdAuth.user.id,
+        nome,
+        email,
+        role,
+        area_id,
+      },
+      { onConflict: "id" }
+    );
 
     if (upsertError) {
       return NextResponse.json(
