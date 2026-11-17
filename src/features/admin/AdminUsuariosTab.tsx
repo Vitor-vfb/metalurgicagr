@@ -3,8 +3,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { UserPlus, Check, Search, Eye, EyeOff } from "lucide-react";
 import type { Area, Usuario, UserRole } from "@/types/database";
-import { createClient } from "@/lib/supabase/client";
 import { atualizarPermissaoUsuario } from "@/services/admin.service";
+import { cadastrarUsuarioAction } from "@/app/(dashboard)/admin/actions";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -157,33 +157,15 @@ export function AdminUsuariosTab({
 
     setCreatingUser(true);
     try {
-      const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (session?.access_token) {
-        headers.Authorization = `Bearer ${session.access_token}`;
-      }
-
-      const response = await fetch("/api/admin/usuarios", {
-        method: "POST",
-        credentials: "include",
-        headers,
-        body: JSON.stringify({
-          nome: novoNome.trim(),
-          email: novoEmail.trim(),
-          password: novaSenha,
-          role: novoRole,
-          area_id: novaAreaUser || null,
-        }),
+      const result = await cadastrarUsuarioAction({
+        nome: novoNome.trim(),
+        email: novoEmail.trim(),
+        password: novaSenha,
+        role: novoRole,
+        area_id: novaAreaUser || null,
       });
 
-      const result = await response.json();
-      if (!response.ok) {
+      if (!result.ok) {
         const msg = result.error ?? "Erro ao cadastrar usuário.";
         setModalError(msg);
         onFeedback("error", msg);
