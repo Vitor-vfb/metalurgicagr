@@ -160,7 +160,7 @@ export default function ConsultarPublicPage() {
           <div className="flex items-center gap-3">
             {!logoError ? (
               <img
-                src="/logo.png"
+                src="/logopreta.png"
                 alt="Metalúrgica GR"
                 className="h-8 w-auto object-contain"
                 onError={() => setLogoError(true)}

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  redirect("/nova-submissao");
+  redirect("/minhas-submissoes");
 }

@@ -67,10 +67,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Se já estiver autenticado e acessar /login, envia para /nova-submissao
+  // Se já estiver autenticado e acessar /login, envia para /minhas-submissoes
   if (user && pathname === "/login") {
     const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/nova-submissao";
+    dashboardUrl.pathname = "/minhas-submissoes";
     return NextResponse.redirect(dashboardUrl);
   }
 

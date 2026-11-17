@@ -1,7 +1,9 @@
 import { createClient } from "@/lib/supabase/client";
 import type {
+  AcaoKanban,
   Area,
   Database,
+  EtapaKanban,
   PerfilUsuario,
   StatusSubmissao,
   Submissao,
@@ -182,4 +184,71 @@ export async function consultarProtocoloPublico(
     created_at: data.created_at,
     area_nome: areaNome,
   };
+}
+
+export async function listarMinhasPendenciasKanban(
+  perfil: Pick<PerfilUsuario, "id" | "nome">
+): Promise<{
+  pendencias: AcaoKanban[];
+  etapasMap: Record<string, EtapaKanban>;
+}> {
+  const supabase = createClient();
+
+  const [{ data: acoesData }, { data: etapasData }] = await Promise.all([
+    supabase
+      .from("acoes_kanban")
+      .select("*")
+      .order("prazo", { ascending: true, nullsFirst: false }),
+    supabase
+      .from("etapas_kanban")
+      .select("*")
+      .order("ordem", { ascending: true }),
+  ]);
+
+  const etapasMap: Record<string, EtapaKanban> = {};
+  (etapasData ?? []).forEach((e: EtapaKanban) => {
+    etapasMap[e.slug] = e;
+  });
+
+  const nomeLower = perfil.nome.trim().toLowerCase();
+
+  const pendencias = (acoesData ?? [])
+    .filter((acao: AcaoKanban) => {
+      const etapa = etapasMap[acao.status];
+      const tipoFinal =
+        etapa?.tipo_final ??
+        (acao.status === "concluido"
+          ? "concluido"
+          : acao.status === "recusado"
+          ? "recusado"
+          : null);
+
+      if (
+        tipoFinal === "concluido" ||
+        tipoFinal === "recusado" ||
+        acao.status === "concluido" ||
+        acao.status === "recusado"
+      ) {
+        return false;
+      }
+
+      if (acao.responsavel_id === perfil.id) return true;
+
+      if (nomeLower.length >= 3) {
+        const quem = String(
+          acao.plano_5w2h?.quem ?? acao.plano_5w2h?.who ?? ""
+        ).toLowerCase();
+        if (quem.includes(nomeLower)) return true;
+      }
+
+      return false;
+    })
+    .sort((a: AcaoKanban, b: AcaoKanban) => {
+      if (!a.prazo && !b.prazo) return b.codigo - a.codigo;
+      if (!a.prazo) return 1;
+      if (!b.prazo) return -1;
+      return a.prazo.localeCompare(b.prazo);
+    });
+
+  return { pendencias, etapasMap };
 }

@@ -16,6 +16,11 @@ export type TipoAcaoKanban = "melhoria_processo" | "inovacao";
 
 export type ModeloPriorizacao = "gut" | "impacto_esforco";
 
+export type StatusEficacia =
+  | "aguardando_verificacao"
+  | "eficaz"
+  | "necessita_ajuste";
+
 export type StatusAcaoKanban = string;
 
 export type TipoFinalEtapaKanban = "concluido" | "recusado" | null;
@@ -58,6 +63,11 @@ export type Plano5W2H = {
   impacto?: number | null;
   esforco?: number | null;
   score_impacto_esforco?: number | null;
+  status_eficacia?: StatusEficacia;
+  data_verificacao?: string | null;
+  avaliador_eficacia_id?: string | null;
+  avaliador_eficacia_nome?: string | null;
+  parecer_eficacia?: string | null;
 };
 
 export type ParecerTecnico = {
@@ -146,6 +156,11 @@ export type AcaoKanban = {
   impacto?: number | null;
   esforco?: number | null;
   score_impacto_esforco?: number | null;
+  status_eficacia?: StatusEficacia | null;
+  data_verificacao?: string | null;
+  avaliador_eficacia_id?: string | null;
+  avaliador_eficacia_nome?: string | null;
+  parecer_eficacia?: string | null;
   plano_5w2h: Plano5W2H | null;
   prazo: string | null;
   justificativa_recusa: string | null;

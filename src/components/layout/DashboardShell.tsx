@@ -58,7 +58,7 @@ export function DashboardShell({
           className={
             isFullHeightBoard
               ? "flex flex-1 min-h-0"
-              : "flex flex-1 min-h-[calc(100vh-64px)]"
+              : "flex flex-1 min-h-[calc(100vh-80px)]"
           }
         >
           <Sidebar

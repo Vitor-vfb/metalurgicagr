@@ -77,6 +77,13 @@ export function ShareFormModal({ open, onClose }: ShareFormModalProps) {
       padding: 48px 40px;
       text-align: center;
     }
+    .logo-print {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+    }
     .badge {
       display: inline-block;
       background: #526B60;
@@ -136,6 +143,7 @@ export function ShareFormModal({ open, onClose }: ShareFormModalProps) {
 </head>
 <body>
   <div class="poster">
+    <img src="${origin}/logopreta.png" alt="Logo da empresa" class="logo-print" />
     <div class="badge">Programa de Melhorias e Inovação</div>
     <h1>GR INOVAÇÃO — Envie sua Melhoria ou Ideia</h1>
     <p class="subtitle">Contribua com sugestões de melhoria ou novas ideias para nossa fábrica.</p>

@@ -11,7 +11,8 @@ import {
   Trophy,
   BookOpen,
   Settings,
-  ClipboardList,
+  UserCheck,
+  RefreshCw,
   X,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
@@ -33,14 +34,14 @@ const GRUPO_OPERACIONAL: NavGroup = {
   group: "OPERACIONAL",
   items: [
     {
+      label: "Meu Painel",
+      href: "/minhas-submissoes",
+      icon: UserCheck,
+    },
+    {
       label: "Nova Contribuição",
       href: "/nova-submissao",
       icon: FilePlus2,
-    },
-    {
-      label: "Minhas Contribuições",
-      href: "/minhas-submissoes",
-      icon: ClipboardList,
     },
     {
       label: "Como Funciona",
@@ -62,6 +63,11 @@ const GRUPO_GESTAO_AREA: NavGroup = {
       label: "Kanban",
       href: "/kanban",
       icon: FolderKanban,
+    },
+    {
+      label: "Melhoria Contínua",
+      href: "/melhoria-continua",
+      icon: RefreshCw,
     },
   ],
 };
@@ -125,7 +131,9 @@ export function Sidebar({
     top: number;
     height: number;
     visible: boolean;
-  }>({ top: 0, height: 0, visible: false });
+    animate: boolean;
+  }>({ top: 0, height: 0, visible: false, animate: false });
+  const hasMeasuredRef = useRef(false);
 
   useEffect(() => {
     if (pathname) {
@@ -144,24 +152,57 @@ export function Sidebar({
     const navEl = desktopNavRef.current;
     if (!navEl) return;
 
-    const activeHref = visibleGroups
-      .flatMap((g) => g.items)
-      .find((item) => isItemActive(item))?.href;
+    let cancelled = false;
+    let rafId = 0;
 
-    const targetEl = activeHref ? desktopItemRefs.current[activeHref] : null;
-    if (!targetEl) {
-      setIndicator((prev) =>
-        prev.visible ? { ...prev, visible: false } : prev
-      );
-      return;
+    const measure = () => {
+      if (cancelled) return;
+      const activeHref = visibleGroups
+        .flatMap((g) => g.items)
+        .find((item) => isItemActive(item))?.href;
+
+      const targetEl = activeHref ? desktopItemRefs.current[activeHref] : null;
+      if (!targetEl) {
+        setIndicator((prev) =>
+          prev.visible ? { ...prev, visible: false } : prev
+        );
+        return;
+      }
+
+      const navRect = navEl.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      const top = targetRect.top - navRect.top + navEl.scrollTop;
+      const height = targetRect.height;
+
+      if (height <= 0) return;
+
+      const shouldAnimate = hasMeasuredRef.current;
+      hasMeasuredRef.current = true;
+      setIndicator({ top, height, visible: true, animate: shouldAnimate });
+    };
+
+    measure();
+    rafId = requestAnimationFrame(measure);
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) requestAnimationFrame(measure);
+      });
     }
 
-    const navRect = navEl.getBoundingClientRect();
-    const targetRect = targetEl.getBoundingClientRect();
-    const top = targetRect.top - navRect.top + navEl.scrollTop;
-    const height = targetRect.height;
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        requestAnimationFrame(measure);
+      });
+      observer.observe(navEl);
+    }
 
-    setIndicator({ top, height, visible: true });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePath, collapsed, perfilUsuario?.role, loadingUser]);
 
@@ -180,21 +221,28 @@ export function Sidebar({
     return (
       <nav
         ref={isMobile ? undefined : desktopNavRef}
-        className="relative flex-1 py-5 px-3 space-y-6 overflow-y-auto"
+        className="relative flex-1 py-5 px-3 overflow-y-auto"
       >
         {/* Indicador Deslizante Otimista (Desktop) */}
-        {!isMobile && indicator.visible && (
+        {!isMobile && (
           <div
             aria-hidden="true"
             style={{
               transform: `translateY(${indicator.top}px)`,
               height: `${indicator.height}px`,
             }}
-            className="pointer-events-none absolute left-3 right-3 top-0 rounded-md bg-[#526B60] border border-white/10 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-0"
+            className={`pointer-events-none absolute left-3 right-3 top-0 rounded-md bg-[#526B60] border border-white/10 shadow-sm z-0 ${
+              indicator.visible ? "opacity-100" : "opacity-0"
+            } ${
+              indicator.animate
+                ? "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                : ""
+            }`}
           />
         )}
 
-        {visibleGroups.map((group) => (
+        <div className="space-y-6">
+          {visibleGroups.map((group) => (
           <div key={group.group} className="relative z-10">
             {(!collapsed || isMobile) && (
               <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/50">
@@ -244,6 +292,7 @@ export function Sidebar({
             </ul>
           </div>
         ))}
+        </div>
       </nav>
     );
   };
@@ -270,9 +319,11 @@ export function Sidebar({
             className="w-64 max-w-[80vw] h-full bg-grafite text-white flex flex-col shadow-xl"
           >
             <div className="h-16 px-4 border-b border-white/10 flex items-center justify-between shrink-0">
-              <span className="text-xs font-bold tracking-wider uppercase text-white">
-                GR INOVAÇÃO
-              </span>
+              <img
+                src="/logobranca.png"
+                alt="Logo da empresa"
+                className="h-7 w-auto object-contain"
+              />
               <button
                 type="button"
                 onClick={onCloseMobile}

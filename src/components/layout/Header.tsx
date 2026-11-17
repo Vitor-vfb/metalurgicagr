@@ -186,7 +186,7 @@ export function Header({
 
   return (
     <>
-      <header className="w-full h-16 sticky top-0 z-40 bg-[#292D30] text-white border-b border-white/10 px-4 lg:px-6 flex items-center justify-between shrink-0">
+      <header className="w-full h-20 sticky top-0 z-40 bg-[#292D30] text-white border-b border-white/10 px-4 lg:px-6 flex items-center justify-between shrink-0">
         {/* Lado Esquerdo */}
         <div className="flex items-center gap-3">
           <button
@@ -202,9 +202,16 @@ export function Header({
             )}
           </button>
 
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white font-bold tracking-wider text-xs px-3 py-1.5 rounded-lg">
-            <span className="w-2 h-2 rounded-full bg-[#526B60] ring-2 ring-[#526B60]/40" />
-            <span>GR INOVAÇÃO</span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/logobranca.png"
+              alt="Logo da empresa"
+              className="h-16 w-auto object-contain"
+            />
+            <span className="h-7 w-px bg-white/20 hidden sm:inline-block" />
+            <span className="text-lg font-bold tracking-wide text-white hidden sm:inline">
+              Inova GR
+            </span>
           </div>
         </div>
 

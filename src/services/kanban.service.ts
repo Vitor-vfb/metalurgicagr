@@ -8,6 +8,7 @@ import type {
   PerfilUsuario,
   Plano5W2H,
   StatusAcaoKanban,
+  StatusEficacia,
   Submissao,
   TipoFinalEtapaKanban,
   Usuario,
@@ -434,4 +435,104 @@ export async function moverEtapaAcao(params: {
   if (error) {
     throw new Error(error.message);
   }
+}
+
+export async function listarAcoesMelhoriaContinua(
+  perfil: PerfilUsuario | null
+): Promise<{
+  acoes: AcaoKanban[];
+  areas: Area[];
+  etapas: EtapaKanban[];
+}> {
+  const supabase = createClient();
+
+  const [etapasResult, { data: acoesData, error }, { data: areasData }] =
+    await Promise.all([
+      listarEtapasKanban(),
+      supabase
+        .from("acoes_kanban")
+        .select("*")
+        .order("updated_at", { ascending: false }),
+      supabase.from("areas").select("*").order("nome", { ascending: true }),
+    ]);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const etapasMap: Record<string, EtapaKanban> = {};
+  etapasResult.etapas.forEach((e) => {
+    etapasMap[e.slug] = e;
+  });
+
+  const concluidas = (acoesData ?? []).filter((acao: AcaoKanban) => {
+    const etapa = etapasMap[acao.status];
+    const isConcluida =
+      etapa?.tipo_final === "concluido" || acao.status === "concluido";
+    if (!isConcluida) return false;
+
+    if (perfil?.role === "gestor") {
+      if (!perfil.area_id) return false;
+      return acao.area_responsavel_id === perfil.area_id;
+    }
+
+    return true;
+  });
+
+  return {
+    acoes: concluidas,
+    areas: areasData ?? [],
+    etapas: etapasResult.etapas,
+  };
+}
+
+export async function registrarVerificacaoEficacia(params: {
+  acao: AcaoKanban;
+  status_eficacia: StatusEficacia;
+  parecer_eficacia: string;
+  avaliador: Pick<PerfilUsuario, "id" | "nome">;
+  reabrirNoKanban?: boolean;
+  statusReabertura?: string;
+}): Promise<AcaoKanban> {
+  const supabase = createClient();
+  const {
+    acao,
+    status_eficacia,
+    parecer_eficacia,
+    avaliador,
+    reabrirNoKanban = false,
+    statusReabertura = "em_execucao",
+  } = params;
+
+  const updatedPlano: Plano5W2H = {
+    ...(acao.plano_5w2h ?? {}),
+    status_eficacia,
+    data_verificacao: new Date().toISOString(),
+    avaliador_eficacia_id: avaliador.id,
+    avaliador_eficacia_nome: avaliador.nome,
+    parecer_eficacia: parecer_eficacia.trim(),
+  };
+
+  const updatePayload: Database["public"]["Tables"]["acoes_kanban"]["Update"] = {
+    plano_5w2h: updatedPlano,
+  };
+
+  if (reabrirNoKanban && status_eficacia === "necessita_ajuste") {
+    updatePayload.status = statusReabertura;
+  }
+
+  const { data, error } = await supabase
+    .from("acoes_kanban")
+    .update(updatePayload)
+    .eq("id", acao.id)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message ?? "Não foi possível salvar a verificação de eficácia."
+    );
+  }
+
+  return data;
 }
