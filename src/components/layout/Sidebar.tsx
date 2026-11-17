@@ -50,7 +50,7 @@ const GRUPO_OPERACIONAL: NavGroup = {
       icon: BookOpen,
     },
     {
-      label: "Fluxo da OS",
+      label: "Mapeamento de Processos",
       href: "/fluxo-os",
       icon: ClipboardCheck,
     },

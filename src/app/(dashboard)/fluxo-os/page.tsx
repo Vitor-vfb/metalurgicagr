@@ -14,7 +14,9 @@ export default function FluxoOsPage() {
     <div className="t-reveal w-full max-w-[1800px] mx-auto space-y-6 print:space-y-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-[#292D30]">Fluxo da OS</h1>
+          <h1 className="text-2xl font-bold text-[#292D30]">
+            Mapeamento de Processos
+          </h1>
           <p className="text-sm text-gray-600 mt-1">
             O caminho completo do serviço na fábrica, do pedido à entrega — com
             critérios de entrada, checklist e saída
