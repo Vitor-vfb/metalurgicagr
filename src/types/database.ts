@@ -90,6 +90,29 @@ export type ChecklistItemOS = {
   concluido?: boolean;
 };
 
+export type EtapaProcessoItem = {
+  id: string;
+  numero: number;
+  titulo: string;
+  area_responsavel: string;
+  marco_entrada: string;
+  checklist: { id: string; texto: string }[];
+  marco_saida: string;
+  status_validacao: "validado" | "a_validar";
+};
+
+export type ProcessoFluxo = {
+  id: string;
+  titulo: string;
+  descricao: string;
+  categoria_ou_area: string;
+  is_padrao: boolean;
+  etapas: EtapaProcessoItem[];
+  criado_por_nome: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Area = {
   id: string;
   nome: string;
@@ -394,6 +417,32 @@ export type Database = {
           regra_entrada?: string | null;
           checklist?: ChecklistItemOS[];
           regra_saida?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      processos_fluxos: {
+        Row: ProcessoFluxo;
+        Insert: {
+          id?: string;
+          titulo: string;
+          descricao?: string;
+          categoria_ou_area?: string;
+          is_padrao?: boolean;
+          etapas?: EtapaProcessoItem[];
+          criado_por_nome?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          titulo?: string;
+          descricao?: string;
+          categoria_ou_area?: string;
+          is_padrao?: boolean;
+          etapas?: EtapaProcessoItem[];
+          criado_por_nome?: string | null;
           created_at?: string;
           updated_at?: string;
         };

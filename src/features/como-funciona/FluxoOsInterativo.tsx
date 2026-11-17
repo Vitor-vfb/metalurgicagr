@@ -13,192 +13,145 @@ import {
   Trash2,
   Sparkles,
   Building2,
+  Search,
+  Copy,
+  Printer,
+  Layers,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import type { EtapaProcessoItem, ProcessoFluxo } from "@/types/database";
+import {
+  AREAS_PROCESSOS_PADRAO,
+  FLUXO_PADRAO_OS,
+  excluirFluxoProcesso,
+  listarFluxosProcessos,
+  renumerarEtapas,
+  restaurarFluxoPadraoProcesso,
+  salvarFluxoProcesso,
+} from "@/services/processos.service";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { NovoFluxoModal } from "./NovoFluxoModal";
 
-export interface ChecklistItemOs {
-  id: string;
-  texto: string;
-}
-
-export interface EtapaOs {
-  id: string;
-  titulo: string;
-  area_responsavel: string;
-  entraQuando: string;
-  checklist: ChecklistItemOs[];
-  saiQuando: string;
-  statusValidacao: "validado" | "a_validar";
-}
-
-const STORAGE_KEY = "gr_fluxo_os_etapas_v2";
-
-const AREAS_PADRAO = [
-  "Administrativo",
-  "Almoxarifado / Estoque",
-  "Comercial / Vendas",
-  "Engenharia / Projetos",
-  "Expedição / Logística",
-  "Manutenção",
-  "Produção",
-  "Qualidade",
-  "RH / Departamento Pessoal",
-];
-
-const DEFAULT_ETAPAS_OS: EtapaOs[] = [
-  {
-    id: "os-etapa-1",
-    titulo: "Pedido",
-    area_responsavel: "Comercial / Vendas",
-    entraQuando: "O cliente fez o pedido",
-    checklist: [
-      { id: "os-1-1", texto: "Medida da peça" },
-      { id: "os-1-2", texto: "Quantidade" },
-      { id: "os-1-3", texto: "Material" },
-      { id: "os-1-4", texto: "Prazo desejado" },
-      { id: "os-1-5", texto: "Contato do cliente" },
-    ],
-    saiQuando: "Pedido completo registrado",
-    statusValidacao: "validado",
-  },
-  {
-    id: "os-etapa-2",
-    titulo: "Orçamento e desenho",
-    area_responsavel: "Engenharia / Projetos",
-    entraQuando: "Pedido completo",
-    checklist: [
-      { id: "os-2-1", texto: "Desenho feito e na revisão certa" },
-      { id: "os-2-2", texto: "Orçamento aprovado pelo cliente" },
-      { id: "os-2-3", texto: "Prazo confirmado" },
-      { id: "os-2-4", texto: "OS aberta" },
-    ],
-    saiQuando: "OS aberta com desenho e plano",
-    statusValidacao: "a_validar",
-  },
-  {
-    id: "os-etapa-3",
-    titulo: "Produção",
-    area_responsavel: "Produção",
-    entraQuando: "OS com desenho e plano",
-    checklist: [
-      { id: "os-3-1", texto: "Material separado" },
-      { id: "os-3-2", texto: "Desenho com quem vai fazer" },
-      { id: "os-3-3", texto: "Peça conferida com o desenho" },
-    ],
-    saiQuando: "Peça pronta e conferida",
-    statusValidacao: "a_validar",
-  },
-  {
-    id: "os-etapa-4",
-    titulo: "Entrega",
-    area_responsavel: "Expedição / Logística",
-    entraQuando: "Peça pronta e conferida",
-    checklist: [
-      { id: "os-4-1", texto: "Peça embalada" },
-      { id: "os-4-2", texto: "Nota emitida" },
-      { id: "os-4-3", texto: "Cliente avisado" },
-      { id: "os-4-4", texto: "Passo a passo registrado" },
-    ],
-    saiQuando: "Cliente recebeu",
-    statusValidacao: "a_validar",
-  },
-];
+type TipoFluxoFiltro = "todos" | "padrao" | "personalizados";
 
 interface FluxoOsInterativoProps {
-  hideHeader?: boolean;
   canEdit?: boolean;
+  usuarioNome?: string | null;
 }
 
 export function FluxoOsInterativo({
-  hideHeader = false,
   canEdit = false,
+  usuarioNome = null,
 }: FluxoOsInterativoProps) {
-  const [etapas, setEtapas] = useState<EtapaOs[]>(DEFAULT_ETAPAS_OS);
-  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
-  const [areasOpcoes, setAreasOpcoes] = useState<string[]>(AREAS_PADRAO);
-  const [hydrated, setHydrated] = useState(false);
+  const [fluxos, setFluxos] = useState<ProcessoFluxo[]>([FLUXO_PADRAO_OS]);
+  const [selectedFluxoId, setSelectedFluxoId] = useState<string>(
+    FLUXO_PADRAO_OS.id
+  );
+  const [areasOpcoes, setAreasOpcoes] = useState<string[]>(
+    AREAS_PROCESSOS_PADRAO
+  );
+  const [loading, setLoading] = useState(true);
+  const [savingFlow, setSavingFlow] = useState(false);
 
-  // Modal de edição / criação
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // Filtros da Biblioteca de Fluxos
+  const [busca, setBusca] = useState("");
+  const [filtroArea, setFiltroArea] = useState<string>("todas");
+  const [filtroTipo, setFiltroTipo] = useState<TipoFluxoFiltro>("todos");
+
+  // Simulador do fluxo ativo
+  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
+
+  // Modal de Novo Fluxo / Duplicar
+  const [novoModalOpen, setNovoModalOpen] = useState(false);
+  const [baseFluxoDuplicar, setBaseFluxoDuplicar] =
+    useState<ProcessoFluxo | null>(null);
+
+  // Modal de edição / criação de etapa individual no fluxo ativo
+  const [etapaModalOpen, setEtapaModalOpen] = useState(false);
+  const [editingEtapaId, setEditingEtapaId] = useState<string | null>(null);
   const [draftTitulo, setDraftTitulo] = useState("");
   const [draftArea, setDraftArea] = useState("Produção");
   const [draftPosicao, setDraftPosicao] = useState<string>("end");
-  const [draftEntraQuando, setDraftEntraQuando] = useState("");
-  const [draftSaiQuando, setDraftSaiQuando] = useState("");
+  const [draftMarcoEntrada, setDraftMarcoEntrada] = useState("");
+  const [draftMarcoSaida, setDraftMarcoSaida] = useState("");
   const [draftStatusValidacao, setDraftStatusValidacao] = useState<
     "validado" | "a_validar"
   >("a_validar");
-  const [draftChecklist, setDraftChecklist] = useState<ChecklistItemOs[]>([]);
+  const [draftChecklist, setDraftChecklist] = useState<
+    { id: string; texto: string }[]
+  >([]);
 
   useEffect(() => {
-    try {
-      const saved =
-        localStorage.getItem(STORAGE_KEY) ??
-        localStorage.getItem("gr_fluxo_os_etapas_v1");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const normalized: EtapaOs[] = parsed.map(
-            (item: Partial<EtapaOs>, idx: number) => ({
-              id: item.id || `os-etapa-${idx + 1}`,
-              titulo: item.titulo || `Etapa ${idx + 1}`,
-              area_responsavel:
-                item.area_responsavel ||
-                DEFAULT_ETAPAS_OS[idx]?.area_responsavel ||
-                "Produção",
-              entraQuando: item.entraQuando || "Etapa anterior concluída",
-              checklist: Array.isArray(item.checklist) ? item.checklist : [],
-              saiQuando: item.saiQuando || "Critério de saída atendido",
-              statusValidacao:
-                item.statusValidacao === "validado" ? "validado" : "a_validar",
-            })
-          );
-          setEtapas(normalized);
-        }
-      }
-    } catch {
-      // Fallback para etapas padrão
-    } finally {
-      setHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(etapas));
-    } catch {
-      // Ignora erro de storage
-    }
-  }, [etapas, hydrated]);
-
-  useEffect(() => {
-    async function loadAreas() {
+    async function load() {
+      setLoading(true);
       try {
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("areas")
-          .select("nome")
-          .eq("ativa", true)
-          .order("nome", { ascending: true });
-
-        if (data && data.length > 0) {
-          const nomesDb = data.map((a: { nome: string }) => a.nome);
-          const combinadas = Array.from(
-            new Set([...nomesDb, ...AREAS_PADRAO])
-          ).sort((a, b) => a.localeCompare(b, "pt-BR"));
-          setAreasOpcoes(combinadas);
+        const res = await listarFluxosProcessos();
+        setFluxos(res.fluxos);
+        setAreasOpcoes(res.areasOpcoes);
+        if (res.fluxos.length > 0) {
+          setSelectedFluxoId(res.fluxos[0].id);
         }
-      } catch {
-        // Mantém lista padrão
+      } finally {
+        setLoading(false);
       }
     }
 
-    loadAreas();
+    load();
   }, []);
+
+  const fluxoAtivo = useMemo(() => {
+    return (
+      fluxos.find((f) => f.id === selectedFluxoId) ??
+      fluxos[0] ??
+      FLUXO_PADRAO_OS
+    );
+  }, [fluxos, selectedFluxoId]);
+
+  const etapas = fluxoAtivo.etapas;
+
+  const areasPresentesNosFluxos = useMemo(() => {
+    const set = new Set<string>();
+    fluxos.forEach((f) => {
+      if (f.categoria_ou_area && f.categoria_ou_area !== "Geral / Ponta a Ponta") {
+        set.add(f.categoria_ou_area);
+      }
+      f.etapas.forEach((e) => {
+        if (e.area_responsavel && e.area_responsavel !== "Não se aplica") {
+          set.add(e.area_responsavel);
+        }
+      });
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }, [fluxos]);
+
+  const fluxosFiltrados = useMemo(() => {
+    const q = busca.trim().toLowerCase();
+    return fluxos.filter((f) => {
+      if (filtroTipo === "padrao" && !f.is_padrao) return false;
+      if (filtroTipo === "personalizados" && f.is_padrao) return false;
+
+      if (filtroArea !== "todas") {
+        const matchCat = f.categoria_ou_area === filtroArea;
+        const matchEtapa = f.etapas.some(
+          (e) => e.area_responsavel === filtroArea
+        );
+        if (!matchCat && !matchEtapa) return false;
+      }
+
+      if (q) {
+        const matchTitulo = f.titulo.toLowerCase().includes(q);
+        const matchDesc = f.descricao.toLowerCase().includes(q);
+        const matchEtapa = f.etapas.some(
+          (e) =>
+            e.titulo.toLowerCase().includes(q) ||
+            e.area_responsavel.toLowerCase().includes(q)
+        );
+        if (!matchTitulo && !matchDesc && !matchEtapa) return false;
+      }
+
+      return true;
+    });
+  }, [fluxos, busca, filtroArea, filtroTipo]);
 
   const simulacao = useMemo(() => {
     let totalItens = 0;
@@ -231,6 +184,11 @@ export function FluxoOsInterativo({
     };
   }, [etapas, checkedIds]);
 
+  function handleSelectFluxo(id: string) {
+    setSelectedFluxoId(id);
+    setCheckedIds({});
+  }
+
   function toggleChecklistItem(itemId: string) {
     setCheckedIds((prev) => ({
       ...prev,
@@ -242,33 +200,77 @@ export function FluxoOsInterativo({
     setCheckedIds({});
   }
 
-  function openEditModal(etapa: EtapaOs) {
+  async function persistirEtapasNoFluxoAtivo(
+    novasEtapas: EtapaProcessoItem[]
+  ) {
+    const atualizado: ProcessoFluxo = {
+      ...fluxoAtivo,
+      etapas: renumerarEtapas(novasEtapas),
+      updated_at: new Date().toISOString(),
+    };
+    setFluxos((prev) =>
+      prev.map((f) => (f.id === atualizado.id ? atualizado : f))
+    );
+    await salvarFluxoProcesso(atualizado);
+  }
+
+  async function handleSaveNovoFluxo(novoFluxo: ProcessoFluxo) {
+    setSavingFlow(true);
+    try {
+      const salvo = await salvarFluxoProcesso(novoFluxo);
+      setFluxos((prev) => [salvo, ...prev]);
+      setSelectedFluxoId(salvo.id);
+      setCheckedIds({});
+      setNovoModalOpen(false);
+      setBaseFluxoDuplicar(null);
+    } finally {
+      setSavingFlow(false);
+    }
+  }
+
+  async function handleDeleteFluxo(fluxo: ProcessoFluxo) {
+    if (!canEdit || fluxo.is_padrao) return;
+    const ok = window.confirm(
+      `Tem certeza que deseja excluir o fluxo "${fluxo.titulo}"?`
+    );
+    if (!ok) return;
+
+    await excluirFluxoProcesso(fluxo.id);
+    const restantes = fluxos.filter((f) => f.id !== fluxo.id);
+    setFluxos(restantes);
+    if (selectedFluxoId === fluxo.id && restantes.length > 0) {
+      setSelectedFluxoId(restantes[0].id);
+      setCheckedIds({});
+    }
+  }
+
+  function openEditModal(etapa: EtapaProcessoItem) {
     if (!canEdit) return;
     const idx = etapas.findIndex((e) => e.id === etapa.id);
-    setEditingId(etapa.id);
+    setEditingEtapaId(etapa.id);
     setDraftTitulo(etapa.titulo);
     setDraftArea(etapa.area_responsavel || "Produção");
     setDraftPosicao(idx <= 0 ? "start" : `after:${etapas[idx - 1].id}`);
-    setDraftEntraQuando(etapa.entraQuando);
-    setDraftSaiQuando(etapa.saiQuando);
-    setDraftStatusValidacao(etapa.statusValidacao);
+    setDraftMarcoEntrada(etapa.marco_entrada);
+    setDraftMarcoSaida(etapa.marco_saida);
+    setDraftStatusValidacao(etapa.status_validacao);
     setDraftChecklist(etapa.checklist.map((c) => ({ ...c })));
-    setModalOpen(true);
+    setEtapaModalOpen(true);
   }
 
   function openNewEtapaModal(afterEtapaId?: string) {
     if (!canEdit) return;
-    setEditingId(null);
+    setEditingEtapaId(null);
     setDraftTitulo("");
     setDraftArea(areasOpcoes[0] ?? "Produção");
     setDraftPosicao(afterEtapaId ? `after:${afterEtapaId}` : "end");
-    setDraftEntraQuando("");
-    setDraftSaiQuando("");
+    setDraftMarcoEntrada("");
+    setDraftMarcoSaida("");
     setDraftStatusValidacao("a_validar");
     setDraftChecklist([
       { id: `item-${Date.now()}-1`, texto: "Conferência inicial" },
     ]);
-    setModalOpen(true);
+    setEtapaModalOpen(true);
   }
 
   function handleAddChecklistRow() {
@@ -289,10 +291,10 @@ export function FluxoOsInterativo({
   }
 
   function inserirNaPosicao(
-    listaBase: EtapaOs[],
-    etapaItem: EtapaOs,
+    listaBase: EtapaProcessoItem[],
+    etapaItem: EtapaProcessoItem,
     posicao: string
-  ): EtapaOs[] {
+  ): EtapaProcessoItem[] {
     if (posicao === "start") {
       return [etapaItem, ...listaBase];
     }
@@ -308,7 +310,7 @@ export function FluxoOsInterativo({
     return [...listaBase, etapaItem];
   }
 
-  function handleSaveModal(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveEtapaModal(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canEdit || !draftTitulo.trim()) return;
 
@@ -316,37 +318,40 @@ export function FluxoOsInterativo({
       .map((c) => ({ ...c, texto: c.texto.trim() }))
       .filter((c) => c.texto !== "");
 
-    if (editingId) {
-      const atual = etapas.find((et) => et.id === editingId);
+    let proximas: EtapaProcessoItem[];
+    if (editingEtapaId) {
+      const atual = etapas.find((et) => et.id === editingEtapaId);
       if (!atual) return;
-      const editada: EtapaOs = {
+      const editada: EtapaProcessoItem = {
         ...atual,
         titulo: draftTitulo.trim(),
         area_responsavel: draftArea,
-        entraQuando: draftEntraQuando.trim() || "Etapa anterior concluída",
+        marco_entrada: draftMarcoEntrada.trim() || "Etapa anterior concluída",
         checklist: checklistLimpo,
-        saiQuando: draftSaiQuando.trim() || "Critério de saída atendido",
-        statusValidacao: draftStatusValidacao,
+        marco_saida: draftMarcoSaida.trim() || "Critério de saída atendido",
+        status_validacao: draftStatusValidacao,
       };
-      const semAtual = etapas.filter((et) => et.id !== editingId);
-      setEtapas(inserirNaPosicao(semAtual, editada, draftPosicao));
+      const semAtual = etapas.filter((et) => et.id !== editingEtapaId);
+      proximas = inserirNaPosicao(semAtual, editada, draftPosicao);
     } else {
-      const novaEtapa: EtapaOs = {
-        id: `os-etapa-${Date.now()}`,
+      const novaEtapa: EtapaProcessoItem = {
+        id: `etapa-${Date.now()}`,
+        numero: etapas.length + 1,
         titulo: draftTitulo.trim(),
         area_responsavel: draftArea,
-        entraQuando: draftEntraQuando.trim() || "Etapa anterior concluída",
+        marco_entrada: draftMarcoEntrada.trim() || "Etapa anterior concluída",
         checklist: checklistLimpo,
-        saiQuando: draftSaiQuando.trim() || "Critério de saída atendido",
-        statusValidacao: draftStatusValidacao,
+        marco_saida: draftMarcoSaida.trim() || "Critério de saída atendido",
+        status_validacao: draftStatusValidacao,
       };
-      setEtapas((prev) => inserirNaPosicao(prev, novaEtapa, draftPosicao));
+      proximas = inserirNaPosicao(etapas, novaEtapa, draftPosicao);
     }
 
-    setModalOpen(false);
+    setEtapaModalOpen(false);
+    await persistirEtapasNoFluxoAtivo(proximas);
   }
 
-  function handleDeleteEtapaById(id: string) {
+  async function handleDeleteEtapaById(id: string) {
     if (!canEdit || etapas.length <= 1) return;
     const alvo = etapas.find((e) => e.id === id);
     const ok = window.confirm(
@@ -355,29 +360,230 @@ export function FluxoOsInterativo({
       }"? As etapas restantes serão renumeradas automaticamente.`
     );
     if (!ok) return;
-    setEtapas((prev) => prev.filter((et) => et.id !== id));
-    if (modalOpen && editingId === id) {
-      setModalOpen(false);
+    const proximas = etapas.filter((et) => et.id !== id);
+    if (etapaModalOpen && editingEtapaId === id) {
+      setEtapaModalOpen(false);
     }
+    await persistirEtapasNoFluxoAtivo(proximas);
   }
 
-  function handleRestaurarPadrao() {
+  async function handleRestaurarPadrao() {
     if (!canEdit) return;
     const ok = window.confirm(
       "Tem certeza que deseja restaurar as etapas originais? Todas as alterações e etapas extras serão substituídas pelo fluxo padrão."
     );
     if (!ok) return;
-    setEtapas(DEFAULT_ETAPAS_OS);
+    const restaurado = await restaurarFluxoPadraoProcesso();
+    setFluxos((prev) =>
+      prev.map((f) => (f.id === restaurado.id ? restaurado : f))
+    );
+    setSelectedFluxoId(restaurado.id);
     setCheckedIds({});
   }
 
-  const areasDisponiveis = useMemo(() => {
+  const areasDisponiveisModal = useMemo(() => {
     if (!draftArea || areasOpcoes.includes(draftArea)) return areasOpcoes;
     return [draftArea, ...areasOpcoes];
   }, [areasOpcoes, draftArea]);
 
   return (
     <div className="space-y-6 print:space-y-0">
+      {/* 1. BIBLIOTECA DE FLUXOS MAPEADOS (Oculta na impressão) */}
+      <section className="bg-white border border-gray-300/85 shadow-sm rounded-2xl p-6 space-y-4 print:hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-[#292D30] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#526B60]" />
+              Fluxos Mapeados
+            </h2>
+            <p className="text-xs text-gray-600 mt-0.5">
+              Selecione um processo abaixo para visualizar etapas, simular
+              checklists ou imprimir em A4
+            </p>
+          </div>
+
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => {
+                setBaseFluxoDuplicar(null);
+                setNovoModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#526B60] hover:bg-[#465C52] text-white shadow-xs transition-colors cursor-pointer self-start sm:self-center shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              Novo Fluxo de Processo
+            </button>
+          )}
+        </div>
+
+        {/* Barra de Busca e Filtros */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar processo por nome, etapa ou palavra-chave..."
+              className="w-full h-9 pl-9 pr-3 text-xs bg-[#F8F9F8] focus:bg-white text-[#292D30] border border-gray-200 rounded-lg focus:outline-none focus:border-[#526B60]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex bg-[#F4F5F3] border border-gray-200 rounded-lg p-0.5">
+              {(
+                [
+                  { id: "todos", label: "Todos" },
+                  { id: "padrao", label: "Fluxo Padrão" },
+                  { id: "personalizados", label: "Fluxos Personalizados" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setFiltroTipo(opt.id)}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    filtroTipo === opt.id
+                      ? "bg-[#292D30] text-white"
+                      : "text-gray-600 hover:text-[#292D30]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={filtroArea}
+              onChange={(e) => setFiltroArea(e.target.value)}
+              aria-label="Filtrar por área envolvida"
+              className="h-9 px-2.5 text-xs font-medium bg-[#F8F9F8] text-[#292D30] border border-gray-200 rounded-lg focus:outline-none focus:border-[#526B60]"
+            >
+              <option value="todas">Todas as áreas</option>
+              {areasPresentesNosFluxos.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Cards Compactos dos Fluxos Salvos */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="h-28 t-skeleton rounded-xl" />
+            <div className="h-28 t-skeleton rounded-xl" />
+          </div>
+        ) : fluxosFiltrados.length === 0 ? (
+          <div className="p-6 rounded-xl bg-[#F8F9F8] border border-gray-200 text-center space-y-2">
+            <p className="text-xs font-medium text-gray-600">
+              Nenhum fluxo encontrado para os filtros selecionados.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setBusca("");
+                setFiltroArea("todas");
+                setFiltroTipo("todos");
+              }}
+              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-gray-300 text-[#292D30] hover:bg-gray-50 cursor-pointer"
+            >
+              Limpar filtros
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {fluxosFiltrados.map((f) => {
+              const isSelected = f.id === fluxoAtivo.id;
+              const areasDoFluxo = Array.from(
+                new Set(
+                  f.etapas
+                    .map((e) => e.area_responsavel)
+                    .filter((a) => a && a !== "Não se aplica")
+                )
+              );
+
+              return (
+                <div
+                  key={f.id}
+                  onClick={() => handleSelectFluxo(f.id)}
+                  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                    isSelected
+                      ? "bg-[#EAF0ED]/50 border-[#526B60] ring-2 ring-[#526B60]/20"
+                      : "bg-[#F8F9F8] border-gray-200 hover:border-gray-300 hover:bg-white"
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-sm font-bold text-[#292D30] leading-snug">
+                        {f.titulo}
+                      </h3>
+                      {f.is_padrao && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#526B60] text-white shrink-0">
+                          Modelo Padrão
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
+                      {f.descricao}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-gray-200/80 flex items-center justify-between gap-2 text-[11px] text-gray-500">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="font-semibold text-[#292D30]">
+                        {f.etapas.length}{" "}
+                        {f.etapas.length === 1 ? "etapa" : "etapas"}
+                      </span>
+                      <span>•</span>
+                      <span className="truncate">
+                        {areasDoFluxo.length > 0
+                          ? areasDoFluxo.slice(0, 2).join(", ") +
+                            (areasDoFluxo.length > 2
+                              ? ` +${areasDoFluxo.length - 2}`
+                              : "")
+                          : f.categoria_ou_area}
+                      </span>
+                    </div>
+
+                    {canEdit && (
+                      <div
+                        className="flex items-center gap-1 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBaseFluxoDuplicar(f);
+                            setNovoModalOpen(true);
+                          }}
+                          title="Duplicar fluxo"
+                          className="p-1.5 rounded-md text-gray-500 hover:text-[#526B60] hover:bg-white transition-colors cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        {!f.is_padrao && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteFluxo(f)}
+                            title="Excluir fluxo"
+                            className="p-1.5 rounded-md text-gray-400 hover:text-[#C64B45] hover:bg-red-50 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* Cabeçalho Institucional Exclusivo para Impressão A4 */}
       <div className="hidden print:flex items-center justify-between border-b-2 border-[#292D30] pb-2.5 mb-3">
         <div className="flex items-center gap-3">
@@ -388,47 +594,64 @@ export function FluxoOsInterativo({
           />
           <div className="h-7 w-px bg-gray-300" />
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-[#292D30] leading-tight">
-              MAPEAMENTO DE PROCESSOS
+            <h2 className="text-base font-extrabold tracking-tight text-[#292D30] leading-tight uppercase">
+              {fluxoAtivo.titulo}
             </h2>
-            <p className="text-[11px] text-gray-600">
-              Padrão Operacional · Do Pedido à Entrega
-            </p>
+            <p className="text-[11px] text-gray-600">{fluxoAtivo.descricao}</p>
           </div>
         </div>
         <div className="text-right text-[11px] text-gray-600">
-          <p className="font-semibold text-[#292D30]">Emissão para Fábrica</p>
+          <p className="font-semibold text-[#292D30]">Mapeamento de Processos</p>
           <p>{new Date().toLocaleDateString("pt-BR")}</p>
         </div>
       </div>
 
-      {/* Cabeçalho + Barra de Simulação Interativa da OS */}
+      {/* 2. CABEÇALHO DO FLUXO SELECIONADO + SIMULADOR INTERATIVO */}
       <div className="bg-white border border-gray-300/85 shadow-sm rounded-2xl p-6 space-y-5 print:hidden">
-        {!hideHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h3 className="text-xl font-bold text-[#292D30]">
-              Mapeamento de Processos
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-xl font-bold text-[#292D30]">
+                {fluxoAtivo.titulo}
+              </h3>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                  fluxoAtivo.is_padrao
+                    ? "bg-[#EAF0ED] text-[#526B60] border border-[#526B60]/30"
+                    : "bg-[#F4F5F3] text-[#292D30] border border-gray-200"
+                }`}
+              >
+                {fluxoAtivo.is_padrao
+                  ? "Modelo Padrão"
+                  : "Fluxo Personalizado"}
+              </span>
+            </div>
             <p className="text-sm text-gray-600 leading-relaxed">
-              O caminho completo do serviço na fábrica, do pedido à entrega.
-              Cada etapa possui marcos claros de entrada, checklist de
-              conferência e saída — e evolui continuamente com as melhorias
-              propostas pela equipe.
+              {fluxoAtivo.descricao}
             </p>
           </div>
-        )}
 
-        {/* Simulador Interativo: OS #1042 */}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white text-[#292D30] border border-gray-300 hover:border-[#526B60] hover:bg-gray-50 shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <Printer className="w-4 h-4 text-[#526B60]" />
+            Imprimir Fluxo A4
+          </button>
+        </div>
+
+        {/* Simulador Interativo Dinâmico */}
         <div className="p-4 rounded-xl bg-[#F4F5F3] border border-gray-200 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="px-2.5 py-1 rounded-md bg-[#292D30] text-white text-xs font-bold">
-                Simulador Interativo: OS #1042
+                Simulador Interativo: {fluxoAtivo.titulo}
               </span>
               {simulacao.fluxoConcluido ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF0ED] text-[#526B60] border border-[#526B60]/30 text-xs font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  OS concluída e entregue ao cliente
+                  Fluxo 100% concluído
                 </span>
               ) : (
                 <span className="text-xs font-semibold text-[#292D30]">
@@ -466,7 +689,7 @@ export function FluxoOsInterativo({
         </div>
       </div>
 
-      {/* Grade Sequencial das Etapas */}
+      {/* 3. GRADE SEQUENCIAL DAS ETAPAS */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 print:grid print:grid-flow-col print:auto-cols-fr print:gap-3 print:w-full print:h-[calc(100vh-28mm)]">
         {etapas.map((etapa, index) => {
           const totalEtapa = etapa.checklist.length;
@@ -535,7 +758,7 @@ export function FluxoOsInterativo({
                     Marco de Entrada
                   </span>
                   <p className="text-xs font-medium text-[#292D30] bg-[#F8F9F8] border border-gray-200 rounded-lg px-3 py-2 print:px-2.5 print:py-1.5 print:text-[11px]">
-                    {etapa.entraQuando}
+                    {etapa.marco_entrada}
                   </p>
                 </div>
 
@@ -604,7 +827,7 @@ export function FluxoOsInterativo({
                         : "bg-[#F8F9F8] border-gray-200 text-[#292D30]"
                     }`}
                   >
-                    <p className="font-semibold">{etapa.saiQuando}</p>
+                    <p className="font-semibold">{etapa.marco_saida}</p>
                     <p className="text-[11px] mt-0.5 opacity-90 print:font-semibold print:text-[#526B60]">
                       → {destinoTexto}
                     </p>
@@ -614,7 +837,7 @@ export function FluxoOsInterativo({
 
               {/* Rodapé do Card (Oculto na Impressão) */}
               <div className="pt-3 border-t border-gray-200 flex items-center justify-between gap-2 print:hidden">
-                {etapa.statusValidacao === "validado" ? (
+                {etapa.status_validacao === "validado" ? (
                   <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#EAF0ED] text-[#526B60] border border-[#526B60]/30">
                     Validado
                   </span>
@@ -653,7 +876,7 @@ export function FluxoOsInterativo({
         })}
       </div>
 
-      {/* Botões de Governança: + Adicionar etapa & Restaurar fluxo padrão (Apenas Gestor / Diretoria) */}
+      {/* Botões de Governança do Fluxo Ativo (Apenas Gestor / Diretoria) */}
       {canEdit && (
         <div className="flex flex-wrap items-center justify-center gap-3 print:hidden">
           <button
@@ -662,17 +885,19 @@ export function FluxoOsInterativo({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-[#292D30] border border-gray-300 hover:border-[#526B60] hover:text-[#526B60] shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Adicionar etapa
+            Adicionar etapa neste fluxo
           </button>
 
-          <button
-            type="button"
-            onClick={handleRestaurarPadrao}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#F4F5F3] text-gray-700 border border-gray-300 hover:bg-gray-200/70 hover:text-[#292D30] transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4 text-gray-500" />
-            Restaurar fluxo padrão
-          </button>
+          {fluxoAtivo.is_padrao && (
+            <button
+              type="button"
+              onClick={handleRestaurarPadrao}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#F4F5F3] text-gray-700 border border-gray-300 hover:bg-gray-200/70 hover:text-[#292D30] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4 text-gray-500" />
+              Restaurar fluxo padrão
+            </button>
+          )}
         </div>
       )}
 
@@ -700,16 +925,16 @@ export function FluxoOsInterativo({
       {/* Modal de Edição / Adição de Etapa */}
       {canEdit && (
         <Modal
-          open={modalOpen}
-          onClose={() => setModalOpen(false)}
+          open={etapaModalOpen}
+          onClose={() => setEtapaModalOpen(false)}
           maxWidth="lg"
           title={
             <h3 className="text-base font-bold text-[#292D30]">
-              {editingId ? "Editar Etapa" : "Adicionar Nova Etapa"}
+              {editingEtapaId ? "Editar Etapa" : "Adicionar Nova Etapa"}
             </h3>
           }
         >
-          <form onSubmit={handleSaveModal} className="space-y-4">
+          <form onSubmit={handleSaveEtapaModal} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1.5">
@@ -735,7 +960,7 @@ export function FluxoOsInterativo({
                   className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
                 >
                   <option value="Não se aplica">Não se aplica</option>
-                  {areasDisponiveis
+                  {areasDisponiveisModal
                     .filter((area) => area !== "Não se aplica")
                     .map((area) => (
                       <option key={area} value={area}>
@@ -758,7 +983,7 @@ export function FluxoOsInterativo({
                 >
                   <option value="start">No início — Etapa 1</option>
                   {etapas
-                    .filter((e) => e.id !== editingId)
+                    .filter((e) => e.id !== editingEtapaId)
                     .map((e, i) => (
                       <option key={e.id} value={`after:${e.id}`}>
                         Após Etapa {i + 1} ({e.titulo})
@@ -793,8 +1018,8 @@ export function FluxoOsInterativo({
               </label>
               <input
                 type="text"
-                value={draftEntraQuando}
-                onChange={(e) => setDraftEntraQuando(e.target.value)}
+                value={draftMarcoEntrada}
+                onChange={(e) => setDraftMarcoEntrada(e.target.value)}
                 placeholder="Ex: Peça usinada e conferida"
                 className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
               />
@@ -845,20 +1070,20 @@ export function FluxoOsInterativo({
               </label>
               <input
                 type="text"
-                value={draftSaiQuando}
-                onChange={(e) => setDraftSaiQuando(e.target.value)}
+                value={draftMarcoSaida}
+                onChange={(e) => setDraftMarcoSaida(e.target.value)}
                 placeholder="Ex: Peça pintada e seca"
                 className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60]"
               />
             </div>
 
             <div className="pt-3 border-t border-gray-200 flex items-center justify-between gap-3">
-              {editingId && etapas.length > 1 ? (
+              {editingEtapaId && etapas.length > 1 ? (
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => handleDeleteEtapaById(editingId)}
+                  onClick={() => handleDeleteEtapaById(editingEtapaId)}
                   className="text-[#C64B45] border-[#C64B45]/30 hover:bg-red-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -873,7 +1098,7 @@ export function FluxoOsInterativo({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => setEtapaModalOpen(false)}
                 >
                   Cancelar
                 </Button>
@@ -884,6 +1109,22 @@ export function FluxoOsInterativo({
             </div>
           </form>
         </Modal>
+      )}
+
+      {/* Modal de Criação / Duplicação de Novo Fluxo */}
+      {canEdit && (
+        <NovoFluxoModal
+          open={novoModalOpen}
+          baseFluxo={baseFluxoDuplicar}
+          areasOpcoes={areasOpcoes}
+          criadoPorNome={usuarioNome}
+          saving={savingFlow}
+          onClose={() => {
+            setNovoModalOpen(false);
+            setBaseFluxoDuplicar(null);
+          }}
+          onSave={handleSaveNovoFluxo}
+        />
       )}
     </div>
   );
