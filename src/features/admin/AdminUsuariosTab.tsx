@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { UserPlus, Check, Search, Eye, EyeOff } from "lucide-react";
 import type { Area, Usuario, UserRole } from "@/types/database";
+import { createClient } from "@/lib/supabase/client";
 import { atualizarPermissaoUsuario } from "@/services/admin.service";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
@@ -156,9 +157,22 @@ export function AdminUsuariosTab({
 
     setCreatingUser(true);
     try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const response = await fetch("/api/admin/usuarios", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers,
         body: JSON.stringify({
           nome: novoNome.trim(),
           email: novoEmail.trim(),

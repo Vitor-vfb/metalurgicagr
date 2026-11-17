@@ -5,10 +5,92 @@ import type { Database, UserRole } from "@/types/database";
 
 export async function POST(request: Request) {
   try {
-    const callerProfile = await getPerfilUsuarioServer();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      return NextResponse.json(
+        { error: "Chave SUPABASE_SERVICE_ROLE_KEY não configurada." },
+        { status: 500 }
+      );
+    }
+
+    const adminClient = createAdminClient<Database>(
+      supabaseUrl,
+      serviceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
+
+    let callerProfile = await getPerfilUsuarioServer();
+
+    // Fallback: autentica via Bearer token enviado pelo cliente caso cookies não estejam sincronizados
+    if (!callerProfile) {
+      const authHeader = request.headers.get("authorization") ?? "";
+      const token = authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+
+      if (token) {
+        const {
+          data: { user: tokenUser },
+          error: tokenError,
+        } = await adminClient.auth.getUser(token);
+
+        if (!tokenError && tokenUser) {
+          const { data: byId } = await adminClient
+            .from("usuarios")
+            .select("id, nome, email, role, area_id")
+            .eq("id", tokenUser.id)
+            .limit(1)
+            .maybeSingle();
+
+          let usuarioRow = byId;
+          if (!usuarioRow && tokenUser.email) {
+            const { data: byEmail } = await adminClient
+              .from("usuarios")
+              .select("id, nome, email, role, area_id")
+              .ilike("email", tokenUser.email.trim())
+              .limit(1)
+              .maybeSingle();
+            usuarioRow = byEmail;
+          }
+
+          if (usuarioRow) {
+            const rawRole = String(usuarioRow.role ?? "")
+              .toLowerCase()
+              .trim();
+            const normalizedRole: UserRole =
+              rawRole === "diretoria" || rawRole === "admin"
+                ? "diretoria"
+                : rawRole === "gestor"
+                ? "gestor"
+                : "colaborador";
+
+            callerProfile = {
+              id: usuarioRow.id,
+              nome: usuarioRow.nome,
+              email: usuarioRow.email,
+              role: normalizedRole,
+              area_id: usuarioRow.area_id,
+            };
+          }
+        }
+      }
+    }
 
     if (!callerProfile) {
-      return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+      return NextResponse.json(
+        {
+          error:
+            "Não autenticado. Recarregue a página ou faça login novamente.",
+        },
+        { status: 401 }
+      );
     }
 
     if (callerProfile.role !== "diretoria") {
@@ -43,27 +125,6 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-
-    if (!supabaseUrl || !serviceRoleKey) {
-      return NextResponse.json(
-        { error: "Chave SUPABASE_SERVICE_ROLE_KEY não configurada." },
-        { status: 500 }
-      );
-    }
-
-    const adminClient = createAdminClient<Database>(
-      supabaseUrl,
-      serviceRoleKey,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    );
 
     const { data: createdAuth, error: createError } =
       await adminClient.auth.admin.createUser({
