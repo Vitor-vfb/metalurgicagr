@@ -13,6 +13,7 @@ import {
   Settings,
   UserCheck,
   RefreshCw,
+  ClipboardCheck,
   X,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
@@ -47,6 +48,11 @@ const GRUPO_OPERACIONAL: NavGroup = {
       label: "Como Funciona",
       href: "/como-funciona",
       icon: BookOpen,
+    },
+    {
+      label: "Fluxo da OS",
+      href: "/fluxo-os",
+      icon: ClipboardCheck,
     },
   ],
 };
@@ -301,7 +307,7 @@ export function Sidebar({
     <>
       {/* Sidebar Desktop Fixa na Lateral Esquerda */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 bg-grafite text-white border-r border-borda transition-all duration-200 ${
+        className={`hidden md:flex flex-col shrink-0 bg-grafite text-white border-r border-borda transition-all duration-200 print:hidden ${
           collapsed ? "w-16" : "w-64"
         }`}
       >

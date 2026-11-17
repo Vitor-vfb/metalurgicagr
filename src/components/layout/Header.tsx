@@ -186,7 +186,7 @@ export function Header({
 
   return (
     <>
-      <header className="w-full h-20 sticky top-0 z-40 bg-[#292D30] text-white border-b border-white/10 px-4 lg:px-6 flex items-center justify-between shrink-0">
+      <header className="w-full h-20 sticky top-0 z-40 bg-[#292D30] text-white border-b border-white/10 px-4 lg:px-6 flex items-center justify-between shrink-0 print:hidden">
         {/* Lado Esquerdo */}
         <div className="flex items-center gap-3">
           <button

@@ -45,7 +45,7 @@ export function DashboardShell({
   return (
     <UserProvider perfilUsuario={perfilUsuario}>
       <div
-        className={`flex flex-col bg-[#F4F5F3] text-grafite ${
+        className={`flex flex-col bg-[#F4F5F3] text-grafite print:bg-white ${
           isFullHeightBoard ? "h-screen overflow-hidden" : "min-h-screen"
         }`}
       >
@@ -70,8 +70,8 @@ export function DashboardShell({
           <main
             className={
               isFullHeightBoard
-                ? "flex-1 min-h-0 flex flex-col overflow-hidden p-4 lg:p-6"
-                : "flex-1 flex flex-col min-w-0 w-full p-4 md:p-6 lg:p-8"
+                ? "flex-1 min-h-0 flex flex-col overflow-hidden p-4 lg:p-6 print:p-0"
+                : "flex-1 flex flex-col min-w-0 w-full p-4 md:p-6 lg:p-8 print:p-0"
             }
           >
             {children}

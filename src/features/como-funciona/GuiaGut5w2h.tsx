@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calculator, BookOpen, Lightbulb, Sparkles } from "lucide-react";
+import {
+  Calculator,
+  BookOpen,
+  Lightbulb,
+  Sparkles,
+} from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { getImpactoEsforcoBadgeConfig } from "@/features/kanban/kanban.utils";
 
