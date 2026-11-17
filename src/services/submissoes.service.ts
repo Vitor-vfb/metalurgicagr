@@ -1,0 +1,185 @@
+import { createClient } from "@/lib/supabase/client";
+import type {
+  Area,
+  Database,
+  PerfilUsuario,
+  StatusSubmissao,
+  Submissao,
+  TipoFormulario,
+} from "@/types/database";
+
+export async function carregarContextoSubmissao(
+  perfilContext: PerfilUsuario | null
+): Promise<{
+  areasAtivas: Area[];
+  autorId: string | null;
+  nomeIdentificado: string;
+  contatoIdentificado: string;
+}> {
+  const supabase = createClient();
+
+  const { data: areasData } = await supabase
+    .from("areas")
+    .select("*")
+    .eq("ativa", true)
+    .order("nome", { ascending: true });
+
+  const areasAtivas = areasData ?? [];
+
+  if (perfilContext) {
+    return {
+      areasAtivas,
+      autorId: perfilContext.id,
+      nomeIdentificado: perfilContext.nome,
+      contatoIdentificado: perfilContext.email,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user) {
+    const { data: perfil } = await supabase
+      .from("usuarios")
+      .select("nome, email")
+      .eq("id", user.id)
+      .limit(1)
+      .maybeSingle();
+
+    return {
+      areasAtivas,
+      autorId: user.id,
+      nomeIdentificado: perfil?.nome ?? "",
+      contatoIdentificado: perfil?.email ?? user.email ?? "",
+    };
+  }
+
+  return {
+    areasAtivas,
+    autorId: null,
+    nomeIdentificado: "",
+    contatoIdentificado: "",
+  };
+}
+
+export async function criarSubmissao(
+  payload: Database["public"]["Tables"]["submissoes"]["Insert"]
+): Promise<{ codigo: number }> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("submissoes")
+    .insert(payload)
+    .select("codigo")
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message ?? "Não foi possível registrar a proposta."
+    );
+  }
+
+  return data;
+}
+
+export interface AcaoResumo {
+  id: string;
+  codigo: number;
+  titulo: string;
+  status: string;
+}
+
+export async function listarSubmissoesPorAutor(autorId: string): Promise<{
+  submissoes: Submissao[];
+  areasMap: Record<string, string>;
+  acoesMap: Record<string, AcaoResumo>;
+}> {
+  const supabase = createClient();
+  const [{ data: subData, error }, { data: areasData }] = await Promise.all([
+    supabase
+      .from("submissoes")
+      .select("*")
+      .eq("autor_id", autorId)
+      .order("created_at", { ascending: false }),
+    supabase.from("areas").select("id, nome"),
+  ]);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const areasMap: Record<string, string> = {};
+  (areasData ?? []).forEach((a: Pick<Area, "id" | "nome">) => {
+    areasMap[a.id] = a.nome;
+  });
+
+  const submissoes = subData ?? [];
+  const acaoIds = Array.from(
+    new Set(
+      submissoes
+        .map((s) => s.acao_id)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  const acoesMap: Record<string, AcaoResumo> = {};
+  if (acaoIds.length > 0) {
+    const { data: acoesData } = await supabase
+      .from("acoes_kanban")
+      .select("id, codigo, titulo, status")
+      .in("id", acaoIds);
+
+    (acoesData ?? []).forEach((a: AcaoResumo) => {
+      acoesMap[a.id] = a;
+    });
+  }
+
+  return {
+    submissoes,
+    areasMap,
+    acoesMap,
+  };
+}
+
+export interface ProtocoloPublicoResult {
+  codigo: number;
+  tipo: TipoFormulario;
+  status: StatusSubmissao;
+  created_at: string;
+  area_nome: string | null;
+}
+
+export async function consultarProtocoloPublico(
+  codigoNumero: number
+): Promise<ProtocoloPublicoResult | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("submissoes")
+    .select("codigo, tipo, status, created_at, area_destino_id")
+    .eq("codigo", codigoNumero)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  let areaNome: string | null = null;
+  if (data.area_destino_id) {
+    const { data: areaData } = await supabase
+      .from("areas")
+      .select("nome")
+      .eq("id", data.area_destino_id)
+      .limit(1)
+      .maybeSingle();
+    areaNome = areaData?.nome ?? null;
+  }
+
+  return {
+    codigo: data.codigo,
+    tipo: data.tipo,
+    status: data.status,
+    created_at: data.created_at,
+    area_nome: areaNome,
+  };
+}

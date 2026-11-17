@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-grafite: #292D30;
+  --color-fundo: #F4F5F3;
+  --color-superficie: #FFFFFF;
+  --color-primaria: #526B60;
+  --color-alerta: #D49A42;
+  --color-critico: #C64B45;
+  --color-borda: #E2E4E1;
+
+  /* Motion tokens (transitions.dev skeleton-loader-and-reveal) */
+  --t-duration: 320ms;
+  --t-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-distance: 8px;
+  --t-blur: 4px;
+  --t-scale: 0.99;
+}
+
+@keyframes t-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.t-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 228, 225, 0.55) 25%,
+    rgba(244, 245, 243, 0.95) 50%,
+    rgba(226, 228, 225, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: t-skeleton-shimmer 1.5s infinite linear;
+  border-radius: 0.5rem;
+}
+
+@keyframes t-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--t-distance)) scale(var(--t-scale));
+    filter: blur(var(--t-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.t-reveal {
+  animation: t-reveal-in var(--t-duration) var(--t-easing) both;
+}
+
+@keyframes protocolo-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes protocolo-number-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-protocolo-check {
+  animation: protocolo-check-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-protocolo-number {
+  animation: protocolo-number-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-skeleton,
+  .t-reveal,
+  .animate-protocolo-check,
+  .animate-protocolo-number {
+    animation: none;
+  }
+}
+
+body {
+  background-color: var(--color-fundo);
+  color: var(--color-grafite);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Barras de rolagem finas, discretas e modernas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(41, 45, 48, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(41, 45, 48, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 107, 96, 0.55);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
