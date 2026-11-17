@@ -23,6 +23,7 @@ export default function FluxoOsPage() {
 
       <FluxoOsInterativo
         canEdit={canEdit}
+        usuarioId={perfilUsuario?.id ?? null}
         usuarioNome={perfilUsuario?.nome ?? null}
       />
     </div>

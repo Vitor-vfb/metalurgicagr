@@ -1,8 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import type { EtapaProcessoItem, ProcessoFluxo } from "@/types/database";
 
-const LOCAL_STORAGE_KEY = "gr_processos_fluxos_v1";
-
 export const AREAS_PROCESSOS_PADRAO = [
   "Administrativo",
   "Almoxarifado / Estoque",
@@ -78,14 +76,15 @@ export const ETAPAS_PADRAO_OS: EtapaProcessoItem[] = [
   },
 ];
 
-export const FLUXO_PADRAO_OS: ProcessoFluxo = {
-  id: "fluxo-padrao-os",
+export const FLUXO_PADRAO_PREVIEW: ProcessoFluxo = {
+  id: "fluxo-padrao-preview",
   titulo: "Fluxo Padrão de OS (Pedido à Entrega)",
   descricao:
     "O caminho completo do serviço na fábrica, do pedido à entrega — com marcos de entrada, checklist de conferência e saída.",
   categoria_ou_area: "Geral / Ponta a Ponta",
   is_padrao: true,
   etapas: ETAPAS_PADRAO_OS,
+  criado_por_id: null,
   criado_por_nome: "Sistema",
   created_at: "2026-01-01T00:00:00.000Z",
   updated_at: "2026-01-01T00:00:00.000Z",
@@ -100,34 +99,23 @@ export function renumerarEtapas(
   }));
 }
 
-function readLocalFluxos(): ProcessoFluxo[] {
-  if (typeof window === "undefined") return [FLUXO_PADRAO_OS];
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return [FLUXO_PADRAO_OS];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return [FLUXO_PADRAO_OS];
-    }
-    const hasPadrao = parsed.some((f: ProcessoFluxo) => f.is_padrao);
-    return hasPadrao ? parsed : [FLUXO_PADRAO_OS, ...parsed];
-  } catch {
-    return [FLUXO_PADRAO_OS];
-  }
-}
-
-function writeLocalFluxos(fluxos: ProcessoFluxo[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(fluxos));
-  } catch {
-    // Ignora erro de storage
-  }
+function isTabelaAusenteError(message?: string, code?: string): boolean {
+  if (!message && !code) return false;
+  const msg = (message ?? "").toLowerCase();
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    msg.includes("does not exist") ||
+    msg.includes("could not find the table") ||
+    msg.includes("processos_fluxos")
+  );
 }
 
 export async function listarFluxosProcessos(): Promise<{
   fluxos: ProcessoFluxo[];
   areasOpcoes: string[];
+  tabelaPendente: boolean;
+  erroBanco: string | null;
 }> {
   const supabase = createClient();
 
@@ -149,93 +137,176 @@ export async function listarFluxosProcessos(): Promise<{
     // Mantém lista padrão
   }
 
-  try {
-    const { data, error } = await supabase
-      .from("processos_fluxos")
-      .select("*")
-      .order("is_padrao", { ascending: false })
-      .order("updated_at", { ascending: false });
+  const { data, error } = await supabase
+    .from("processos_fluxos")
+    .select("*")
+    .order("is_padrao", { ascending: false })
+    .order("updated_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      const normalized = (data as ProcessoFluxo[]).map((f) => ({
-        ...f,
-        etapas: renumerarEtapas(Array.isArray(f.etapas) ? f.etapas : []),
-      }));
-      const hasPadrao = normalized.some((f) => f.is_padrao);
-      const finalLista = hasPadrao
-        ? normalized
-        : [FLUXO_PADRAO_OS, ...normalized];
-      writeLocalFluxos(finalLista);
-      return { fluxos: finalLista, areasOpcoes };
+  if (error) {
+    if (isTabelaAusenteError(error.message, error.code)) {
+      return {
+        fluxos: [FLUXO_PADRAO_PREVIEW],
+        areasOpcoes,
+        tabelaPendente: true,
+        erroBanco: null,
+      };
     }
-  } catch {
-    // Fallback automático para localStorage
+
+    return {
+      fluxos: [FLUXO_PADRAO_PREVIEW],
+      areasOpcoes,
+      tabelaPendente: false,
+      erroBanco: error.message,
+    };
   }
 
-  const locais = readLocalFluxos().map((f) => ({
-    ...f,
-    etapas: renumerarEtapas(Array.isArray(f.etapas) ? f.etapas : []),
+  const lista = (data ?? []).map((f) => ({
+    ...(f as ProcessoFluxo),
+    etapas: renumerarEtapas(
+      Array.isArray((f as ProcessoFluxo).etapas)
+        ? (f as ProcessoFluxo).etapas
+        : []
+    ),
   }));
-  writeLocalFluxos(locais);
-  return { fluxos: locais, areasOpcoes };
+
+  if (lista.length === 0) {
+    return {
+      fluxos: [FLUXO_PADRAO_PREVIEW],
+      areasOpcoes,
+      tabelaPendente: false,
+      erroBanco: null,
+    };
+  }
+
+  return {
+    fluxos: lista,
+    areasOpcoes,
+    tabelaPendente: false,
+    erroBanco: null,
+  };
 }
 
-export async function salvarFluxoProcesso(
-  fluxo: ProcessoFluxo
-): Promise<ProcessoFluxo> {
-  const agora = new Date().toISOString();
-  const payload: ProcessoFluxo = {
-    ...fluxo,
-    etapas: renumerarEtapas(fluxo.etapas),
-    updated_at: agora,
-  };
+export async function criarFluxoProcesso(input: {
+  titulo: string;
+  descricao: string;
+  categoria_ou_area: string;
+  etapas: EtapaProcessoItem[];
+  criado_por_id: string | null;
+  criado_por_nome: string | null;
+}): Promise<ProcessoFluxo> {
+  const supabase = createClient();
 
-  // Atualiza cache local imediatamente
-  const locais = readLocalFluxos();
-  const existe = locais.some((f) => f.id === payload.id);
-  const proximosLocais = existe
-    ? locais.map((f) => (f.id === payload.id ? payload : f))
-    : [locais[0], payload, ...locais.slice(1)].filter(Boolean);
-  writeLocalFluxos(proximosLocais);
+  const { data, error } = await supabase
+    .from("processos_fluxos")
+    .insert({
+      titulo: input.titulo.trim(),
+      descricao: input.descricao.trim(),
+      categoria_ou_area: input.categoria_ou_area,
+      is_padrao: false,
+      etapas: renumerarEtapas(input.etapas),
+      criado_por_id: input.criado_por_id,
+      criado_por_nome: input.criado_por_nome,
+    })
+    .select("*")
+    .single();
 
-  // Tenta persistir no Supabase (silencioso caso tabela ainda não exista)
-  try {
-    const supabase = createClient();
-    await supabase.from("processos_fluxos").upsert(payload, {
-      onConflict: "id",
-    });
-  } catch {
-    // Fallback local já garantido
+  if (error || !data) {
+    if (isTabelaAusenteError(error?.message, error?.code)) {
+      throw new Error(
+        "A tabela processos_fluxos ainda não existe no Supabase. Execute o script SQL no SQL Editor primeiro."
+      );
+    }
+    throw new Error(
+      error?.message ?? "Não foi possível criar o fluxo de processo."
+    );
   }
 
-  return payload;
+  const salvo = data as ProcessoFluxo;
+  return {
+    ...salvo,
+    etapas: renumerarEtapas(Array.isArray(salvo.etapas) ? salvo.etapas : []),
+  };
+}
+
+export async function atualizarFluxoProcesso(
+  fluxo: ProcessoFluxo
+): Promise<ProcessoFluxo> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from("processos_fluxos")
+    .update({
+      titulo: fluxo.titulo,
+      descricao: fluxo.descricao,
+      categoria_ou_area: fluxo.categoria_ou_area,
+      etapas: renumerarEtapas(fluxo.etapas),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", fluxo.id)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    if (isTabelaAusenteError(error?.message, error?.code)) {
+      throw new Error(
+        "A tabela processos_fluxos ainda não existe no Supabase. Execute o script SQL no SQL Editor primeiro."
+      );
+    }
+    throw new Error(
+      error?.message ?? "Não foi possível salvar as alterações do fluxo."
+    );
+  }
+
+  const atualizado = data as ProcessoFluxo;
+  return {
+    ...atualizado,
+    etapas: renumerarEtapas(
+      Array.isArray(atualizado.etapas) ? atualizado.etapas : []
+    ),
+  };
 }
 
 export async function excluirFluxoProcesso(id: string): Promise<void> {
-  if (id === FLUXO_PADRAO_OS.id) return;
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("processos_fluxos")
+    .delete()
+    .eq("id", id)
+    .eq("is_padrao", false);
 
-  const locais = readLocalFluxos().filter(
-    (f) => f.id !== id || f.is_padrao
-  );
-  writeLocalFluxos(locais);
-
-  try {
-    const supabase = createClient();
-    await supabase.from("processos_fluxos").delete().eq("id", id);
-  } catch {
-    // Fallback local já garantido
+  if (error) {
+    throw new Error(error.message);
   }
 }
 
-export async function restaurarFluxoPadraoProcesso(): Promise<ProcessoFluxo> {
-  const restaurado: ProcessoFluxo = {
-    ...FLUXO_PADRAO_OS,
-    etapas: ETAPAS_PADRAO_OS.map((e) => ({
-      ...e,
-      checklist: e.checklist.map((c) => ({ ...c })),
-    })),
-    updated_at: new Date().toISOString(),
-  };
+export async function restaurarFluxoPadraoProcesso(
+  fluxoPadraoId: string
+): Promise<ProcessoFluxo> {
+  const supabase = createClient();
+  const etapasOriginais = ETAPAS_PADRAO_OS.map((e) => ({
+    ...e,
+    checklist: e.checklist.map((c) => ({ ...c })),
+  }));
 
-  return salvarFluxoProcesso(restaurado);
+  const { data, error } = await supabase
+    .from("processos_fluxos")
+    .update({
+      titulo: FLUXO_PADRAO_PREVIEW.titulo,
+      descricao: FLUXO_PADRAO_PREVIEW.descricao,
+      categoria_ou_area: FLUXO_PADRAO_PREVIEW.categoria_ou_area,
+      etapas: etapasOriginais,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", fluxoPadraoId)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message ?? "Não foi possível restaurar o fluxo padrão."
+    );
+  }
+
+  return data as ProcessoFluxo;
 }

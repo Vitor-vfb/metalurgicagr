@@ -86,6 +86,7 @@ export default function MelhoriaContinuaPage() {
   const [etapas, setEtapas] = useState<EtapaKanban[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [filtroStatus, setFiltroStatus] =
     useState<FiltroStatusEficacia>("todas");
@@ -108,11 +109,18 @@ export default function MelhoriaContinuaPage() {
       }
 
       setLoading(true);
+      setErrorMsg(null);
       try {
         const res = await listarAcoesMelhoriaContinua(perfilUsuario);
         setAcoes(res.acoes);
         setAreas(res.areas);
         setEtapas(res.etapas);
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível carregar as ações de Melhoria Contínua."
+        );
       } finally {
         setLoading(false);
       }
@@ -178,6 +186,7 @@ export default function MelhoriaContinuaPage() {
   }) {
     if (!perfilUsuario) return;
     setSaving(true);
+    setErrorMsg(null);
     try {
       const etapaExecucao =
         etapas.find((e) => e.slug === "em_execucao")?.slug ??
@@ -204,6 +213,13 @@ export default function MelhoriaContinuaPage() {
         );
       }
 
+      setSelectedAcao(null);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Erro ao salvar verificação de eficácia no Supabase."
+      );
       setSelectedAcao(null);
     } finally {
       setSaving(false);
@@ -234,6 +250,13 @@ export default function MelhoriaContinuaPage() {
       </div>
 
       {/* 4 Cards de KPIs no Topo */}
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card
           padding="sm"

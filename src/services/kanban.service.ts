@@ -504,16 +504,23 @@ export async function registrarVerificacaoEficacia(params: {
     statusReabertura = "em_execucao",
   } = params;
 
+  const agoraIso = new Date().toISOString();
+
   const updatedPlano: Plano5W2H = {
     ...(acao.plano_5w2h ?? {}),
     status_eficacia,
-    data_verificacao: new Date().toISOString(),
+    data_verificacao: agoraIso,
     avaliador_eficacia_id: avaliador.id,
     avaliador_eficacia_nome: avaliador.nome,
     parecer_eficacia: parecer_eficacia.trim(),
   };
 
   const updatePayload: Database["public"]["Tables"]["acoes_kanban"]["Update"] = {
+    status_eficacia,
+    data_verificacao: agoraIso,
+    avaliador_eficacia_id: avaliador.id,
+    avaliador_eficacia_nome: avaliador.nome,
+    parecer_eficacia: parecer_eficacia.trim(),
     plano_5w2h: updatedPlano,
   };
 
@@ -529,6 +536,18 @@ export async function registrarVerificacaoEficacia(params: {
     .single();
 
   if (error || !data) {
+    const msg = (error?.message ?? "").toLowerCase();
+    if (
+      error?.code === "42703" ||
+      error?.code === "PGRST204" ||
+      msg.includes("status_eficacia") ||
+      msg.includes("parecer_eficacia") ||
+      msg.includes("does not exist")
+    ) {
+      throw new Error(
+        "As colunas de verificação de eficácia ainda não existem na tabela acoes_kanban do Supabase. Execute o script supabase/melhoria_continua_eficacia.sql no SQL Editor."
+      );
+    }
     throw new Error(
       error?.message ?? "Não foi possível salvar a verificação de eficácia."
     );

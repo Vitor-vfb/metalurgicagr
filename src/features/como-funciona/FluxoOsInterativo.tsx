@@ -17,16 +17,18 @@ import {
   Copy,
   Printer,
   Layers,
+  AlertTriangle,
 } from "lucide-react";
 import type { EtapaProcessoItem, ProcessoFluxo } from "@/types/database";
 import {
   AREAS_PROCESSOS_PADRAO,
-  FLUXO_PADRAO_OS,
+  FLUXO_PADRAO_PREVIEW,
+  atualizarFluxoProcesso,
+  criarFluxoProcesso,
   excluirFluxoProcesso,
   listarFluxosProcessos,
   renumerarEtapas,
   restaurarFluxoPadraoProcesso,
-  salvarFluxoProcesso,
 } from "@/services/processos.service";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -36,22 +38,31 @@ type TipoFluxoFiltro = "todos" | "padrao" | "personalizados";
 
 interface FluxoOsInterativoProps {
   canEdit?: boolean;
+  usuarioId?: string | null;
   usuarioNome?: string | null;
 }
 
 export function FluxoOsInterativo({
   canEdit = false,
+  usuarioId = null,
   usuarioNome = null,
 }: FluxoOsInterativoProps) {
-  const [fluxos, setFluxos] = useState<ProcessoFluxo[]>([FLUXO_PADRAO_OS]);
+  const [fluxos, setFluxos] = useState<ProcessoFluxo[]>([
+    FLUXO_PADRAO_PREVIEW,
+  ]);
   const [selectedFluxoId, setSelectedFluxoId] = useState<string>(
-    FLUXO_PADRAO_OS.id
+    FLUXO_PADRAO_PREVIEW.id
   );
   const [areasOpcoes, setAreasOpcoes] = useState<string[]>(
     AREAS_PROCESSOS_PADRAO
   );
   const [loading, setLoading] = useState(true);
   const [savingFlow, setSavingFlow] = useState(false);
+  const [tabelaPendente, setTabelaPendente] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // Filtros da Biblioteca de Fluxos
   const [busca, setBusca] = useState("");
@@ -88,6 +99,10 @@ export function FluxoOsInterativo({
         const res = await listarFluxosProcessos();
         setFluxos(res.fluxos);
         setAreasOpcoes(res.areasOpcoes);
+        setTabelaPendente(res.tabelaPendente);
+        if (res.erroBanco) {
+          setFeedbackMsg({ type: "error", text: res.erroBanco });
+        }
         if (res.fluxos.length > 0) {
           setSelectedFluxoId(res.fluxos[0].id);
         }
@@ -103,7 +118,7 @@ export function FluxoOsInterativo({
     return (
       fluxos.find((f) => f.id === selectedFluxoId) ??
       fluxos[0] ??
-      FLUXO_PADRAO_OS
+      FLUXO_PADRAO_PREVIEW
     );
   }, [fluxos, selectedFluxoId]);
 
@@ -203,26 +218,55 @@ export function FluxoOsInterativo({
   async function persistirEtapasNoFluxoAtivo(
     novasEtapas: EtapaProcessoItem[]
   ) {
-    const atualizado: ProcessoFluxo = {
+    setFeedbackMsg(null);
+    const otimista: ProcessoFluxo = {
       ...fluxoAtivo,
       etapas: renumerarEtapas(novasEtapas),
       updated_at: new Date().toISOString(),
     };
-    setFluxos((prev) =>
-      prev.map((f) => (f.id === atualizado.id ? atualizado : f))
-    );
-    await salvarFluxoProcesso(atualizado);
+    try {
+      const salvo = await atualizarFluxoProcesso(otimista);
+      setFluxos((prev) =>
+        prev.map((f) => (f.id === salvo.id ? salvo : f))
+      );
+      setFeedbackMsg({
+        type: "success",
+        text: "Alterações salvas no Supabase com sucesso.",
+      });
+    } catch (err) {
+      setFeedbackMsg({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Erro ao salvar alterações no banco de dados.",
+      });
+    }
   }
 
-  async function handleSaveNovoFluxo(novoFluxo: ProcessoFluxo) {
+  async function handleSaveNovoFluxo(input: {
+    titulo: string;
+    descricao: string;
+    categoria_ou_area: string;
+    etapas: EtapaProcessoItem[];
+  }) {
     setSavingFlow(true);
+    setFeedbackMsg(null);
     try {
-      const salvo = await salvarFluxoProcesso(novoFluxo);
-      setFluxos((prev) => [salvo, ...prev]);
+      const salvo = await criarFluxoProcesso({
+        ...input,
+        criado_por_id: usuarioId,
+        criado_por_nome: usuarioNome,
+      });
+      setFluxos((prev) => [prev[0], salvo, ...prev.slice(1)].filter(Boolean));
       setSelectedFluxoId(salvo.id);
       setCheckedIds({});
       setNovoModalOpen(false);
       setBaseFluxoDuplicar(null);
+      setFeedbackMsg({
+        type: "success",
+        text: `Fluxo "${salvo.titulo}" salvo no Supabase.`,
+      });
     } finally {
       setSavingFlow(false);
     }
@@ -235,12 +279,27 @@ export function FluxoOsInterativo({
     );
     if (!ok) return;
 
-    await excluirFluxoProcesso(fluxo.id);
-    const restantes = fluxos.filter((f) => f.id !== fluxo.id);
-    setFluxos(restantes);
-    if (selectedFluxoId === fluxo.id && restantes.length > 0) {
-      setSelectedFluxoId(restantes[0].id);
-      setCheckedIds({});
+    setFeedbackMsg(null);
+    try {
+      await excluirFluxoProcesso(fluxo.id);
+      const restantes = fluxos.filter((f) => f.id !== fluxo.id);
+      setFluxos(restantes);
+      if (selectedFluxoId === fluxo.id && restantes.length > 0) {
+        setSelectedFluxoId(restantes[0].id);
+        setCheckedIds({});
+      }
+      setFeedbackMsg({
+        type: "success",
+        text: `Fluxo "${fluxo.titulo}" excluído com sucesso.`,
+      });
+    } catch (err) {
+      setFeedbackMsg({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Não foi possível excluir o fluxo.",
+      });
     }
   }
 
@@ -368,17 +427,32 @@ export function FluxoOsInterativo({
   }
 
   async function handleRestaurarPadrao() {
-    if (!canEdit) return;
+    if (!canEdit || !fluxoAtivo.is_padrao) return;
     const ok = window.confirm(
       "Tem certeza que deseja restaurar as etapas originais? Todas as alterações e etapas extras serão substituídas pelo fluxo padrão."
     );
     if (!ok) return;
-    const restaurado = await restaurarFluxoPadraoProcesso();
-    setFluxos((prev) =>
-      prev.map((f) => (f.id === restaurado.id ? restaurado : f))
-    );
-    setSelectedFluxoId(restaurado.id);
-    setCheckedIds({});
+    setFeedbackMsg(null);
+    try {
+      const restaurado = await restaurarFluxoPadraoProcesso(fluxoAtivo.id);
+      setFluxos((prev) =>
+        prev.map((f) => (f.id === restaurado.id ? restaurado : f))
+      );
+      setSelectedFluxoId(restaurado.id);
+      setCheckedIds({});
+      setFeedbackMsg({
+        type: "success",
+        text: "Fluxo padrão restaurado com sucesso no Supabase.",
+      });
+    } catch (err) {
+      setFeedbackMsg({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Não foi possível restaurar o fluxo padrão.",
+      });
+    }
   }
 
   const areasDisponiveisModal = useMemo(() => {
@@ -388,6 +462,37 @@ export function FluxoOsInterativo({
 
   return (
     <div className="space-y-6 print:space-y-0">
+      {tabelaPendente && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-start gap-2.5 print:hidden">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">
+              Tabela processos_fluxos ainda não encontrada no Supabase
+            </p>
+            <p className="mt-0.5">
+              Exibindo o modelo padrão em modo de visualização. Execute o script{" "}
+              <code className="font-mono font-semibold">
+                supabase/processos_fluxos.sql
+              </code>{" "}
+              no SQL Editor do Supabase para habilitar a gravação compartilhada
+              em tempo real.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {feedbackMsg && (
+        <div
+          className={`px-4 py-2.5 rounded-xl border text-xs font-medium print:hidden ${
+            feedbackMsg.type === "success"
+              ? "bg-[#EAF0ED] border-[#526B60]/30 text-[#526B60]"
+              : "bg-red-50 border-red-200 text-red-700"
+          }`}
+        >
+          {feedbackMsg.text}
+        </div>
+      )}
+
       {/* 1. BIBLIOTECA DE FLUXOS MAPEADOS (Oculta na impressão) */}
       <section className="bg-white border border-gray-300/85 shadow-sm rounded-2xl p-6 space-y-4 print:hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1117,7 +1222,6 @@ export function FluxoOsInterativo({
           open={novoModalOpen}
           baseFluxo={baseFluxoDuplicar}
           areasOpcoes={areasOpcoes}
-          criadoPorNome={usuarioNome}
           saving={savingFlow}
           onClose={() => {
             setNovoModalOpen(false);

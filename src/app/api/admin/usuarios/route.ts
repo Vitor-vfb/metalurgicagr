@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
     if (!supabaseUrl || !serviceRoleKey) {
       return NextResponse.json(
-        { error: "Chave SUPABASE_SERVICE_ROLE_KEY não configurada." },
+        { ok: false, error: "Chave SUPABASE_SERVICE_ROLE_KEY não configurada." },
         { status: 500 }
       );
     }
@@ -86,6 +86,7 @@ export async function POST(request: Request) {
     if (!callerProfile) {
       return NextResponse.json(
         {
+          ok: false,
           error:
             "Não autenticado. Recarregue a página ou faça login novamente.",
         },
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
 
     if (callerProfile.role !== "diretoria") {
       return NextResponse.json(
-        { error: "Acesso restrito à Diretoria." },
+        { ok: false, error: "Acesso restrito à Diretoria." },
         { status: 403 }
       );
     }
@@ -114,14 +115,17 @@ export async function POST(request: Request) {
 
     if (!nome || !email) {
       return NextResponse.json(
-        { error: "Informe o nome completo e o e-mail corporativo." },
+        {
+          ok: false,
+          error: "Informe o nome completo e o e-mail corporativo.",
+        },
         { status: 400 }
       );
     }
 
     if (password.length < 6) {
       return NextResponse.json(
-        { error: "A senha deve ter no mínimo 6 caracteres." },
+        { ok: false, error: "A senha deve ter no mínimo 6 caracteres." },
         { status: 400 }
       );
     }
@@ -149,7 +153,7 @@ export async function POST(request: Request) {
         errorPt = "Informe um e-mail corporativo válido.";
       }
 
-      return NextResponse.json({ error: errorPt }, { status: 400 });
+      return NextResponse.json({ ok: false, error: errorPt }, { status: 400 });
     }
 
     const { error: upsertError } = await adminClient.from("usuarios").upsert(
@@ -158,14 +162,14 @@ export async function POST(request: Request) {
         nome,
         email,
         role,
-        area_id,
+        area_id: area_id || null,
       },
       { onConflict: "id" }
     );
 
     if (upsertError) {
       return NextResponse.json(
-        { error: upsertError.message },
+        { ok: false, error: upsertError.message },
         { status: 400 }
       );
     }
@@ -173,7 +177,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, id: createdAuth.user.id });
   } catch {
     return NextResponse.json(
-      { error: "Falha ao processar cadastro de usuário." },
+      { ok: false, error: "Falha ao processar cadastro de usuário." },
       { status: 500 }
     );
   }

@@ -3,8 +3,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { UserPlus, Check, Search, Eye, EyeOff } from "lucide-react";
 import type { Area, Usuario, UserRole } from "@/types/database";
+import { createClient } from "@/lib/supabase/client";
 import { atualizarPermissaoUsuario } from "@/services/admin.service";
-import { cadastrarUsuarioAction } from "@/app/(dashboard)/admin/actions";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -157,15 +157,35 @@ export function AdminUsuariosTab({
 
     setCreatingUser(true);
     try {
-      const result = await cadastrarUsuarioAction({
-        nome: novoNome.trim(),
-        email: novoEmail.trim(),
-        password: novaSenha,
-        role: novoRole,
-        area_id: novaAreaUser || null,
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        const msg = "Sessão expirada. Faça login novamente.";
+        setModalError(msg);
+        onFeedback("error", msg);
+        return;
+      }
+
+      const response = await fetch("/api/admin/usuarios", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          nome: novoNome.trim(),
+          email: novoEmail.trim(),
+          password: novaSenha,
+          role: novoRole,
+          area_id: novaAreaUser || null,
+        }),
       });
 
-      if (!result.ok) {
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
         const msg = result.error ?? "Erro ao cadastrar usuário.";
         setModalError(msg);
         onFeedback("error", msg);

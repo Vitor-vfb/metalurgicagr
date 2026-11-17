@@ -108,6 +108,7 @@ export type ProcessoFluxo = {
   categoria_ou_area: string;
   is_padrao: boolean;
   etapas: EtapaProcessoItem[];
+  criado_por_id?: string | null;
   criado_por_nome: string | null;
   created_at: string;
   updated_at: string;
@@ -315,6 +316,11 @@ export type Database = {
           prazo?: string | null;
           justificativa_recusa?: string | null;
           evidencia_conclusao?: string | null;
+          status_eficacia?: StatusEficacia | null;
+          data_verificacao?: string | null;
+          avaliador_eficacia_id?: string | null;
+          avaliador_eficacia_nome?: string | null;
+          parecer_eficacia?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -333,6 +339,11 @@ export type Database = {
           prazo?: string | null;
           justificativa_recusa?: string | null;
           evidencia_conclusao?: string | null;
+          status_eficacia?: StatusEficacia | null;
+          data_verificacao?: string | null;
+          avaliador_eficacia_id?: string | null;
+          avaliador_eficacia_nome?: string | null;
+          parecer_eficacia?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -431,6 +442,7 @@ export type Database = {
           categoria_ou_area?: string;
           is_padrao?: boolean;
           etapas?: EtapaProcessoItem[];
+          criado_por_id?: string | null;
           criado_por_nome?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -442,6 +454,7 @@ export type Database = {
           categoria_ou_area?: string;
           is_padrao?: boolean;
           etapas?: EtapaProcessoItem[];
+          criado_por_id?: string | null;
           criado_por_nome?: string | null;
           created_at?: string;
           updated_at?: string;

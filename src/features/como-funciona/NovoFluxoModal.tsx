@@ -21,10 +21,14 @@ interface NovoFluxoModalProps {
   open: boolean;
   baseFluxo?: ProcessoFluxo | null;
   areasOpcoes: string[];
-  criadoPorNome: string | null;
   saving: boolean;
   onClose: () => void;
-  onSave: (novoFluxo: ProcessoFluxo) => Promise<void>;
+  onSave: (novoFluxo: {
+    titulo: string;
+    descricao: string;
+    categoria_ou_area: string;
+    etapas: EtapaProcessoItem[];
+  }) => Promise<void>;
 }
 
 function cloneEtapasComNovosIds(
@@ -61,7 +65,6 @@ export function NovoFluxoModal({
   open,
   baseFluxo,
   areasOpcoes,
-  criadoPorNome,
   saving,
   onClose,
   onSave,
@@ -199,22 +202,22 @@ export function NovoFluxoModal({
       }))
     );
 
-    const agora = new Date().toISOString();
-    const novoFluxo: ProcessoFluxo = {
-      id: `fluxo-${Date.now()}`,
-      titulo: titulo.trim(),
-      descricao:
-        descricao.trim() ||
-        "Fluxo operacional mapeado pela equipe de gestão.",
-      categoria_ou_area: categoria,
-      is_padrao: false,
-      etapas: etapasLimpas,
-      criado_por_nome: criadoPorNome,
-      created_at: agora,
-      updated_at: agora,
-    };
-
-    await onSave(novoFluxo);
+    try {
+      await onSave({
+        titulo: titulo.trim(),
+        descricao:
+          descricao.trim() ||
+          "Fluxo operacional mapeado pela equipe de gestão.",
+        categoria_ou_area: categoria,
+        etapas: etapasLimpas,
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível salvar o fluxo no banco de dados."
+      );
+    }
   }
 
   return (
