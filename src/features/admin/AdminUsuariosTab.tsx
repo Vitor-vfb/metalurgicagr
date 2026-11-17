@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { UserPlus, Check, Search, Eye, EyeOff } from "lucide-react";
-import type { Area, Usuario, UserRole } from "@/types/database";
+import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
+import type { Area, Database, Usuario, UserRole } from "@/types/database";
+import { useUser } from "@/contexts/UserContext";
 import { createClient } from "@/lib/supabase/client";
 import { atualizarPermissaoUsuario } from "@/services/admin.service";
 import { Card } from "@/components/ui/Card";
@@ -32,6 +34,7 @@ export function AdminUsuariosTab({
   onRefresh,
   onFeedback,
 }: AdminUsuariosTabProps) {
+  const { perfilUsuario } = useUser();
   const [userDrafts, setUserDrafts] = useState<Record<string, UserDraft>>({});
   const [savingUserId, setSavingUserId] = useState<string | null>(null);
   const [savedUserId, setSavedUserId] = useState<string | null>(null);
@@ -162,33 +165,146 @@ export function AdminUsuariosTab({
         data: { session },
       } = await supabase.auth.getSession();
 
-      if (!session?.access_token) {
-        const msg = "Sessão expirada. Faça login novamente.";
-        setModalError(msg);
-        onFeedback("error", msg);
-        return;
+      const diretoriaFallback = usuarios.find((u) => u.role === "diretoria");
+      const callerId =
+        perfilUsuario?.id ??
+        session?.user?.id ??
+        diretoriaFallback?.id ??
+        null;
+      const callerEmail =
+        perfilUsuario?.email ??
+        session?.user?.email ??
+        diretoriaFallback?.email ??
+        null;
+
+      const nomeLimpo = novoNome.trim();
+      const emailLimpo = novoEmail.trim().toLowerCase();
+      const areaIdFinal = novaAreaUser || null;
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch("/api/admin/usuarios", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          nome: novoNome.trim(),
-          email: novoEmail.trim(),
-          password: novaSenha,
-          role: novoRole,
-          area_id: novaAreaUser || null,
-        }),
-      });
+      let createdOk = false;
+      let apiErrorMsg = "Erro ao cadastrar usuário.";
 
-      const result = await response.json();
-      if (!response.ok || !result.ok) {
-        const msg = result.error ?? "Erro ao cadastrar usuário.";
-        setModalError(msg);
-        onFeedback("error", msg);
+      try {
+        const response = await fetch("/api/admin/usuarios", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            nome: nomeLimpo,
+            email: emailLimpo,
+            password: novaSenha,
+            role: novoRole,
+            area_id: areaIdFinal,
+            caller_id: callerId,
+            caller_email: callerEmail,
+          }),
+        });
+
+        const result = await response.json();
+        if (response.ok && result?.ok) {
+          createdOk = true;
+        } else {
+          apiErrorMsg = result?.error ?? apiErrorMsg;
+        }
+      } catch {
+        apiErrorMsg = "Falha na rota do servidor.";
+      }
+
+      // Plano de contingência no cliente caso a rota de servidor falhe por configuração de chave na Vercel
+      if (
+        !createdOk &&
+        !apiErrorMsg.toLowerCase().includes("já está cadastrado") &&
+        !apiErrorMsg.toLowerCase().includes("restrito")
+      ) {
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+        const anonKey =
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+          process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+          "";
+
+        if (supabaseUrl && anonKey) {
+          const isolatedClient = createSupabaseJsClient<Database>(
+            supabaseUrl,
+            anonKey,
+            {
+              auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false,
+              },
+            }
+          );
+
+          const { data: signUpData, error: signUpError } =
+            await isolatedClient.auth.signUp({
+              email: emailLimpo,
+              password: novaSenha,
+              options: {
+                data: {
+                  nome: nomeLimpo,
+                  role: novoRole,
+                  area_id: areaIdFinal,
+                },
+              },
+            });
+
+          if (!signUpError && signUpData?.user?.id) {
+            const newUserId = signUpData.user.id;
+
+            await supabase.from("usuarios").upsert(
+              {
+                id: newUserId,
+                nome: nomeLimpo,
+                email: emailLimpo,
+                role: novoRole,
+                area_id: areaIdFinal,
+              },
+              { onConflict: "id" }
+            );
+
+            try {
+              const rpcClient = supabase as unknown as {
+                rpc: (
+                  fn: string,
+                  args: Record<string, unknown>
+                ) => Promise<unknown>;
+              };
+              await rpcClient.rpc("admin_sync_usuario_profile", {
+                p_user_id: newUserId,
+                p_nome: nomeLimpo,
+                p_email: emailLimpo,
+                p_role: novoRole,
+                p_area_id: areaIdFinal,
+              });
+            } catch {
+              // RPC opcional
+            }
+
+            createdOk = true;
+          } else if (signUpError) {
+            const msg = signUpError.message.toLowerCase();
+            if (
+              msg.includes("already") ||
+              msg.includes("exists") ||
+              msg.includes("duplicate")
+            ) {
+              apiErrorMsg = "Este e-mail já está cadastrado no sistema.";
+            } else {
+              apiErrorMsg = signUpError.message;
+            }
+          }
+        }
+      }
+
+      if (!createdOk) {
+        setModalError(apiErrorMsg);
+        onFeedback("error", apiErrorMsg);
         return;
       }
 

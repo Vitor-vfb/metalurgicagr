@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual do Programa de Ideias, Melhorias e Inovação — Inova GR</title>
+  <title>Manual Oficial de Governança e Operação — Sistema Inova GR</title>
   <style>
     :root {
       --grafite: #292D30;
-      --texto: #33383C;
+      --texto: #2E3337;
       --muted: #5A6065;
       --verde: #526B60;
+      --verde-escuro: #3D5249;
       --verde-claro: #F2F6F4;
-      --ambar: #B87D24;
+      --ambar: #B0741E;
       --ambar-claro: #FDF8EF;
       --vermelho: #B83E39;
       --vermelho-claro: #FDF3F2;
-      --borda: #D8DDD9;
-      --borda-forte: #B8C2BC;
-      --cinza-leve: #F8F9F8;
+      --borda: #D6DCD8;
+      --borda-forte: #B2BEB7;
+      --cinza-leve: #F7F9F8;
     }
 
     * {
@@ -28,39 +29,39 @@
 
     @page {
       size: A4 portrait;
-      margin: 15mm 15mm 18mm 15mm;
+      margin: 14mm 14mm 18mm 14mm;
       @bottom-left {
-        content: "Metalúrgica GR — Manual do Programa Inova GR";
+        content: "Metalúrgica GR — Manual de Governança e Operação do Sistema Inova GR";
         font-family: "Segoe UI", Arial, sans-serif;
-        font-size: 9pt;
+        font-size: 8.5pt;
         color: #5A6065;
       }
       @bottom-right {
         content: "Página " counter(page) " de " counter(pages);
         font-family: "Segoe UI", Arial, sans-serif;
-        font-size: 9pt;
-        font-weight: 600;
+        font-size: 8.5pt;
+        font-weight: 700;
         color: #292D30;
       }
     }
 
     @page :first {
-      margin: 15mm 15mm 15mm 15mm;
+      margin: 14mm 14mm 14mm 14mm;
       @bottom-left { content: none; }
       @bottom-right { content: none; }
     }
 
     body {
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-      background: #ECEEED;
+      background: #E8ECEA;
       color: var(--texto);
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    /* Barra superior apenas na tela */
+    /* Barra superior fixa na tela (oculta na impressão) */
     .screen-toolbar {
       position: sticky;
       top: 0;
@@ -76,21 +77,22 @@
     }
 
     .screen-toolbar-title {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     .screen-toolbar-title span {
-      color: #A9C2B7;
+      color: #B4C9BF;
       font-weight: 400;
-      margin-left: 8px;
+      margin-left: 10px;
+      font-size: 12.5px;
     }
 
     .btn-print {
       background: var(--verde);
       color: #FFFFFF;
       border: none;
-      padding: 8px 18px;
+      padding: 9px 20px;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 700;
@@ -98,30 +100,155 @@
     }
 
     .btn-print:hover {
-      opacity: 0.92;
+      background: var(--verde-escuro);
     }
 
-    /* Container A4 na tela */
+    /* Folha A4 na tela */
     .document-wrapper {
       max-width: 210mm;
       margin: 24px auto 48px;
       background: #FFFFFF;
-      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.08);
-      padding: 18mm 18mm 20mm 18mm;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.09);
+      padding: 16mm 16mm 18mm 16mm;
+    }
+
+    /* ==========================================================================
+       HIERARQUIA TIPOGRÁFICA CLARA PARA GUIAR O LEITOR
+       ========================================================================== */
+    .lead-paragraph {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--grafite);
+      line-height: 1.62;
+      margin-bottom: 14px;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--texto);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .small-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Banner de Parte (Nível 1 de Hierarquia) */
+    .part-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .part-header-box {
+      background: #FFFFFF;
+      border: 2px solid var(--grafite);
+      border-left: 8px solid var(--verde);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .part-badge {
+      display: inline-block;
+      background: var(--grafite);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .part-main-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--grafite);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+
+    .part-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    /* Título de Seção H2 (Nível 2 de Hierarquia) */
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--grafite);
+      margin: 26px 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid var(--borda);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .sec-num {
+      background: var(--verde);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Subtítulo H3 (Nível 3 de Hierarquia) */
+    h3.sub-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--grafite);
+      margin: 18px 0 8px;
+      padding-left: 10px;
+      border-left: 3.5px solid var(--verde);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Subtítulo H4 (Nível 4 de Hierarquia) */
+    h4.item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--grafite);
+      margin: 10px 0 4px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      font-size: 13px;
     }
 
     /* ==========================================================================
        CAPA DO DOCUMENTO (PÁGINA 1)
        ========================================================================== */
     .cover-page {
-      min-height: 245mm;
+      min-height: 248mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       background: #FFFFFF;
-      border: 1px solid var(--borda);
-      border-top: 8px solid var(--grafite);
-      padding: 36px 38px 32px;
+      border: 1.5px solid var(--borda-forte);
+      border-top: 10px solid var(--grafite);
+      padding: 34px 36px 28px;
       page-break-after: always;
       break-after: page;
     }
@@ -131,11 +258,11 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 2px solid var(--borda);
-      padding-bottom: 22px;
+      padding-bottom: 20px;
     }
 
     .cover-logo {
-      height: 68px;
+      height: 66px;
       width: auto;
       object-fit: contain;
     }
@@ -154,73 +281,82 @@
     }
 
     .cover-hero {
-      margin: 34px 0 28px;
+      margin: 26px 0 20px;
     }
 
     .cover-eyebrow {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--verde);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .cover-title {
-      font-size: 32px;
+      font-size: 33px;
       font-weight: 800;
       color: var(--grafite);
-      line-height: 1.18;
+      line-height: 1.16;
       letter-spacing: -0.02em;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .cover-subtitle {
-      font-size: 15.5px;
+      font-size: 15px;
       color: var(--muted);
       line-height: 1.55;
-      max-width: 92%;
+      max-width: 95%;
     }
 
     .cover-divider {
-      width: 80px;
+      width: 90px;
       height: 4px;
       background: var(--verde);
-      margin: 24px 0;
+      margin: 18px 0;
+    }
+
+    .cover-toc-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--grafite);
+      margin-bottom: 10px;
     }
 
     .cover-pillars {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
+      gap: 11px;
+      margin-bottom: 20px;
     }
 
     .cover-pillar-card {
       background: #FFFFFF;
-      border: 1px solid var(--borda);
+      border: 1px solid var(--borda-forte);
       border-left: 4px solid var(--verde);
       border-radius: 6px;
-      padding: 13px 15px;
+      padding: 11px 13px;
     }
 
     .cover-pillar-card strong {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--grafite);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .cover-pillar-card span {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.4;
       display: block;
     }
 
     .cover-footer {
-      border-top: 1px solid var(--borda);
-      padding-top: 18px;
+      border-top: 1.5px solid var(--borda);
+      padding-top: 14px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
@@ -236,110 +372,7 @@
     }
 
     /* ==========================================================================
-       ESTRUTURA DAS PARTES E SEÇÕES
-       ========================================================================== */
-    .part-break {
-      page-break-before: always;
-      break-before: page;
-    }
-
-    .part-banner {
-      border-bottom: 2px solid var(--grafite);
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    .part-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--verde);
-      display: block;
-      margin-bottom: 3px;
-    }
-
-    .part-title {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--grafite);
-      line-height: 1.25;
-    }
-
-    h2 {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--grafite);
-      margin: 20px 0 8px;
-      padding-left: 10px;
-      border-left: 4px solid var(--verde);
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    h3 {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--grafite);
-      margin: 14px 0 6px;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    p {
-      margin-bottom: 10px;
-      color: var(--texto);
-    }
-
-    ul, ol {
-      padding-left: 20px;
-      margin-bottom: 12px;
-    }
-
-    li {
-      margin-bottom: 5px;
-    }
-
-    /* ==========================================================================
-       TABELAS LIMPAS (FUNDO BRANCO PARA IMPRESSÃO)
-       ========================================================================== */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 16px;
-      font-size: 12px;
-      background: #FFFFFF;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    th {
-      background: var(--cinza-leve);
-      color: var(--grafite);
-      font-weight: 800;
-      text-align: left;
-      padding: 8px 10px;
-      border: 1px solid var(--borda-forte);
-      border-bottom: 2px solid var(--grafite);
-      font-size: 11.5px;
-    }
-
-    td {
-      padding: 8px 10px;
-      border: 1px solid var(--borda);
-      vertical-align: top;
-      color: var(--texto);
-      background: #FFFFFF;
-    }
-
-    /* ==========================================================================
-       CARTÕES E QUADROS DE DESTAQUE (SEMPRE FUNDO BRANCO)
+       COMPONENTES VISUAIS DE APOIO (SEMPRE FUNDO BRANCO)
        ========================================================================== */
     .grid-2 {
       display: grid;
@@ -359,29 +392,31 @@
       page-break-inside: avoid;
     }
 
-    .box {
-      background: #FFFFFF;
-      border: 1px solid var(--borda-forte);
-      border-radius: 8px;
-      padding: 13px 15px;
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .box-top-verde {
-      border-top: 4px solid var(--verde);
+    .box {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      border-radius: 8px;
+      padding: 14px 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
-    .box-top-grafite {
-      border-top: 4px solid var(--grafite);
-    }
-
-    .box-top-ambar {
-      border-top: 4px solid var(--ambar);
-    }
+    .box-top-verde { border-top: 4px solid var(--verde); }
+    .box-top-grafite { border-top: 4px solid var(--grafite); }
+    .box-top-ambar { border-top: 4px solid var(--ambar); }
+    .box-top-vermelho { border-top: 4px solid var(--vermelho); }
 
     .box-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--grafite);
       margin-bottom: 6px;
@@ -394,17 +429,29 @@
     .callout {
       background: #FFFFFF;
       border: 1px solid var(--borda-forte);
-      border-left: 4px solid var(--verde);
+      border-left: 5px solid var(--verde);
       border-radius: 6px;
-      padding: 11px 14px;
+      padding: 12px 16px;
       margin: 12px 0 16px;
       font-size: 12.5px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
+    .callout-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--grafite);
+      margin-bottom: 4px;
+      display: block;
+    }
+
     .callout-alert {
       border-left-color: var(--vermelho);
+    }
+
+    .callout-ambar {
+      border-left-color: var(--ambar);
     }
 
     /* Etiquetas / Pílulas */
@@ -422,7 +469,7 @@
 
     .pill-verde {
       background: var(--verde-claro);
-      color: var(--verde);
+      color: var(--verde-escuro);
       border-color: var(--verde);
     }
 
@@ -438,8 +485,38 @@
       border-color: var(--vermelho);
     }
 
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      font-size: 12px;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: var(--cinza-leve);
+      color: var(--grafite);
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid var(--borda-forte);
+      border-bottom: 2px solid var(--grafite);
+      font-size: 11.5px;
+    }
+
+    td {
+      padding: 8px 10px;
+      border: 1px solid var(--borda);
+      vertical-align: top;
+      color: var(--texto);
+      background: #FFFFFF;
+    }
+
     /* ==========================================================================
-       FLUXOGRAMAS VISUAIS (100% FUNDO BRANCO PARA IMPRESSÃO)
+       FLUXOGRAMAS E DIAGRAMAS VISUAIS (100% FUNDO BRANCO)
        ========================================================================== */
     .flowchart-container {
       background: #FFFFFF;
@@ -455,11 +532,14 @@
       font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--verde);
       margin-bottom: 12px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--borda);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .flow-steps-row {
@@ -475,7 +555,7 @@
       border: 1.5px solid var(--grafite);
       border-top: 4px solid var(--verde);
       border-radius: 6px;
-      padding: 9px 9px;
+      padding: 10px 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -486,24 +566,25 @@
       font-weight: 800;
       color: var(--verde);
       text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .flow-node-title {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--grafite);
-      margin: 3px 0 4px;
-      line-height: 1.2;
+      margin: 3px 0 5px;
+      line-height: 1.22;
     }
 
     .flow-node-text {
       font-size: 11px;
       color: var(--texto);
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .flow-node-owner {
-      margin-top: 7px;
+      margin-top: 8px;
       padding-top: 5px;
       border-top: 1px dashed var(--borda-forte);
       font-size: 10px;
@@ -542,41 +623,139 @@
       display: block;
       color: var(--grafite);
       margin-bottom: 2px;
+      font-size: 12px;
     }
 
-    /* Passo a passo numerado */
+    /* Anatomia Visual de um Cartão de Processo (Mapeamento de Processos) */
+    .process-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .process-demo-card {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      border-top: 4px solid var(--verde);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .process-demo-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .process-demo-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--grafite);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .process-demo-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--grafite);
+    }
+
+    .process-demo-area {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--borda);
+      background: var(--cinza-leve);
+      color: var(--grafite);
+      margin-bottom: 7px;
+    }
+
+    .process-demo-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .process-demo-box {
+      border: 1px solid var(--borda);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      background: #FFFFFF;
+      color: var(--grafite);
+    }
+
+    .process-demo-check {
+      list-style: none;
+      padding-left: 0;
+      margin: 3px 0;
+    }
+
+    .process-demo-check li {
+      font-size: 10.5px;
+      margin-bottom: 2px;
+      padding-bottom: 2px;
+      border-bottom: 1px dotted var(--borda);
+    }
+
+    /* Passo a passo numerado com destaque visual */
     .step-list {
       list-style: none;
       padding-left: 0;
-      margin: 10px 0 14px;
+      margin: 10px 0 16px;
     }
 
     .step-list li {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 9px;
       background: #FFFFFF;
-      border: 1px solid var(--borda);
-      border-radius: 6px;
-      padding: 8px 12px;
+      border: 1px solid var(--borda-forte);
+      border-radius: 7px;
+      padding: 10px 14px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
     .step-badge {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--grafite);
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       margin-top: 1px;
+    }
+
+    .step-body strong {
+      font-size: 13.5px;
+      color: var(--grafite);
+      display: block;
+      margin-bottom: 2px;
     }
 
     .doc-footer-bar {
@@ -613,8 +792,8 @@
   <!-- Barra de Ação na Tela (Oculta na Impressão) -->
   <div class="screen-toolbar">
     <div class="screen-toolbar-title">
-      Manual do Programa Inova GR
-      <span>Pronto para impressão ou exportação em PDF A4 (Fundo Branco)</span>
+      Manual Oficial de Governança e Operação — Sistema Inova GR
+      <span>Fundo 100% branco • Numeração automática de páginas • Pronto para PDF A4</span>
     </div>
     <button type="button" class="btn-print" onclick="window.print()">
       Imprimir / Salvar em PDF
@@ -635,39 +814,48 @@
             class="cover-logo"
             onerror="this.style.display='none'"
           />
-          <span class="cover-tag">Documento Oficial de Governança</span>
+          <span class="cover-tag">Manual de Governança &amp; Operação</span>
         </div>
 
         <div class="cover-hero">
-          <div class="cover-eyebrow">Programa de Ideias, Melhorias e Inovação</div>
+          <div class="cover-eyebrow">Programa de Ideias, Melhorias, Inovação e Processos</div>
           <h1 class="cover-title">
-            Manual de Governança e Operação do Sistema Inova GR
+            Manual do Sistema Inova GR
           </h1>
           <p class="cover-subtitle">
-            Como a Metalúrgica GR ouve quem executa o trabalho no dia a dia, transforma apontamentos e ideias em ações práticas, confere se o resultado realmente funcionou e reconhece quem contribui.
+            Como a Metalúrgica GR ouve quem executa o trabalho no dia a dia, padroniza seus fluxos operacionais, transforma ideias e problemas em ações com dono e prazo, audita se o resultado funcionou na prática e reconhece quem faz a diferença.
           </p>
           <div class="cover-divider"></div>
-          <p style="font-size: 13px; color: var(--texto);">
-            Documento de referência para a <strong>Diretoria</strong>, o <strong>Dono do Processo</strong>, os <strong>Gestores de Área</strong> e todos os <strong>Colaboradores</strong>.
+          <p style="font-size: 13px; color: var(--texto); margin: 0;">
+            Guia completo de consulta para a <strong>Diretoria</strong>, o <strong>Dono do Processo</strong>, os <strong>Gestores de Área</strong> e todos os <strong>Colaboradores</strong>.
           </p>
         </div>
 
+        <div class="cover-toc-title">Roteiro Completo deste Manual (6 Partes)</div>
         <div class="cover-pillars">
           <div class="cover-pillar-card">
             <strong>Parte 1 — O Processo de Melhoria e Inovação</strong>
-            <span>Por que o programa existe, diferença entre melhoria e inovação, o que fazer quando surgir uma ideia e quem é responsável por cada etapa.</span>
+            <span>Por que o programa existe, compromissos da diretoria, diferença entre melhoria e inovação, o que fazer quando surgir uma ideia e responsáveis por etapa.</span>
           </div>
           <div class="cover-pillar-card">
-            <strong>Parte 2 — Como Funciona o Sistema na Prática</strong>
-            <span>Do relato à ação, colunas do Kanban, como priorizar (Matriz GUT e Impacto × Esforço), plano 5W2H, prazos e verificação de eficácia.</span>
+            <strong>Parte 2 — Como Funciona Cada Etapa no Sistema</strong>
+            <span>Passo a passo profundo desde o envio pelo QR Code, triagem em Relatos, priorização GUT e Impacto×Esforço, plano 5W2H, travas do Kanban e auditoria de eficácia.</span>
           </div>
           <div class="cover-pillar-card">
-            <strong>Parte 3 — Perfis de Acesso, Áreas e Usuários</strong>
-            <span>O que cada nível de usuário vê e faz, como cadastrar ou alterar áreas e como adicionar ou promover gestores e colaboradores.</span>
+            <strong>Parte 3 — Mapeamento de Processos e Checklists</strong>
+            <span>Como funciona a biblioteca de fluxos operacionais da empresa: criação de processos, áreas responsáveis, simulação interativa de etapas e impressão A4 para uso diário.</span>
           </div>
           <div class="cover-pillar-card">
-            <strong>Parte 4 e 5 — Premiação, Painel e Rotina</strong>
-            <span>Regras de pontuação, modelo de reconhecimento, leitura dos indicadores do Painel Executivo e rito da reunião do comitê.</span>
+            <strong>Parte 4 — Níveis de Usuário, Áreas e Administração</strong>
+            <span>O que cada perfil vê e pode fazer no sistema, como cadastrar ou alterar áreas (setores) e como adicionar usuários ou promover gestores.</span>
+          </div>
+          <div class="cover-pillar-card">
+            <strong>Parte 5 — Pontuação, Ranking e Premiação</strong>
+            <span>Regras de pontos por ideia e por solução, diferença entre envio identificado e anônimo, filtro mensal/anual do ranking e critérios de premiação do comitê.</span>
+          </div>
+          <div class="cover-pillar-card">
+            <strong>Parte 6 — Dados no Painel e Rotina do Comitê</strong>
+            <span>Como interpretar cada indicador e gráfico do Painel Executivo para tomar decisões, calendário de ritos, pauta de 60 minutos da reunião e modelo de comunicado.</span>
           </div>
         </div>
       </div>
@@ -678,12 +866,12 @@
           Metalúrgica GR
         </div>
         <div>
-          <strong>Sistema</strong>
-          Plataforma Inova GR
+          <strong>Plataforma</strong>
+          Sistema Inova GR
         </div>
         <div>
-          <strong>Público-Alvo</strong>
-          Diretoria, Gestores e Operação
+          <strong>Objetivo do Documento</strong>
+          Padronização, Treinamento e Governança
         </div>
       </div>
     </section>
@@ -692,202 +880,248 @@
          PARTE 1 — O PROCESSO DE MELHORIA E INOVAÇÃO
          ======================================================================== -->
     <section>
-      <div class="part-banner">
-        <div>
-          <span class="part-label">Parte 1</span>
-          <div class="part-title">O Processo de Melhoria Contínua e Inovação</div>
+      <div class="part-header-box">
+        <span class="part-badge">Parte 01</span>
+        <div class="part-main-title">O Processo de Melhoria Contínua e Inovação</div>
+        <p class="part-subtitle">Por que o programa foi pensado, para que deve existir, quando enviar uma proposta e quem é responsável por cada etapa.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">1.1</span>
+        <span>Por que o programa foi pensado e para que deve existir</span>
+      </h2>
+
+      <p class="lead-paragraph">
+        Quem executa o trabalho todos os dias na fábrica e no escritório é quem percebe primeiro quando uma informação chega incompleta, quando uma máquina atrasa o ritmo, quando há retrabalho entre setores ou quando existe um jeito mais inteligente de produzir.
+      </p>
+      <p>
+        Sem um canal único e organizado, essas ideias e apontamentos acabam comentados apenas de passagem no corredor ou no WhatsApp: ninguém registra, ninguém assume como responsável, o prazo não existe e o colaborador para de dar sugestões porque sente que nada muda.
+      </p>
+      <p>
+        O <strong>Inova GR</strong> existe para resolver exatamente isso. Ele cria um <strong>ciclo fixo, simples e auditável</strong> que conecta quatro pilares:
+      </p>
+
+      <div class="grid-4">
+        <div class="box box-top-grafite">
+          <div class="box-title">1. Ouvir</div>
+          <p class="small-caption" style="margin:0;">Qualquer colaborador envia um problema ou ideia em menos de 2 minutos pelo QR Code do mural, com ou sem login.</p>
+        </div>
+        <div class="box box-top-verde">
+          <div class="box-title">2. Decidir</div>
+          <p class="small-caption" style="margin:0;">Gestores e comitê analisam os relatos toda semana, priorizam com critério justo e definem dono e prazo.</p>
+        </div>
+        <div class="box box-top-ambar">
+          <div class="box-title">3. Executar</div>
+          <p class="small-caption" style="margin:0;">O plano 5W2H orienta o que fazer, quanto custa e quando entregar, com controle visual de prazos.</p>
+        </div>
+        <div class="box box-top-verde">
+          <div class="box-title">4. Padronizar</div>
+          <p class="small-caption" style="margin:0;">Conferimos se o resultado funcionou na prática e atualizamos o <strong>Mapeamento de Processos</strong> para o erro não voltar.</p>
         </div>
       </div>
 
-      <h2>1.1 Por que o programa existe</h2>
-      <p>
-        No dia a dia da fábrica e do escritório, quem executa o trabalho enxerga primeiro onde estão os gargalos, os retrabalhos, os desperdícios de material e as oportunidades de fazer melhor. Antes do programa, muitas dessas percepções se perdiam em conversas informais, sem dono, sem prazo e sem retorno para quem avisou.
-      </p>
-      <p>
-        Com o <strong>Inova GR</strong>, a empresa passa a ter um <strong>ciclo fixo e organizado</strong> para ouvir as pessoas, decidir o que será feito, acompanhar a execução e conferir na prática se a solução realmente resolveu o problema.
-      </p>
-
       <div class="callout">
-        <strong>O sucesso do programa depende de três compromissos inegociáveis da Diretoria:</strong>
-        <ul style="margin-top: 6px; margin-bottom: 0;">
-          <li>Realizar a reunião periódica do comitê na data marcada, sem cancelamento;</li>
-          <li>Garantir que o dono do processo e os gestores tenham tempo reservado na semana para triar relatos e conduzir ações;</li>
-          <li>Decidir cada apontamento de forma clara: <strong>aprovar com responsável e prazo</strong>, <strong>recusar com justificativa respeitosa</strong> ou <strong>solicitar parecer técnico</strong>.</li>
+        <span class="callout-title">Os 3 Compromissos da Diretoria que sustentam o programa</span>
+        <ul style="margin-bottom: 0;">
+          <li><strong>Manter o rito sem falhar:</strong> Realizar a reunião do comitê na data agendada (se houver imprevisto, remarcar na mesma semana, nunca cancelar).</li>
+          <li><strong>Proteger a rotina dos responsáveis:</strong> Garantir que o dono do processo e os gestores dediquem de 2 a 3 horas semanais para triar relatos e atualizar suas ações.</li>
+          <li><strong>Dar retorno claro a 100% dos envios:</strong> Toda proposta precisa de uma decisão registrada no sistema — aprovar com responsável e prazo, recusar com justificativa respeitosa ou solicitar parecer técnico.</li>
         </ul>
       </div>
 
-      <h2>1.2 Por que estruturamos o processo desta forma</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">1.2</span>
+        <span>Por que estruturamos a lógica do sistema assim</span>
+      </h2>
+
       <table>
         <thead>
           <tr>
-            <th style="width: 32%;">Escolha do Programa</th>
-            <th>Por que fazemos assim</th>
+            <th style="width: 32%;">Regra de Desenho do Programa</th>
+            <th>Qual problema prático da empresa isso resolve</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Duas portas claras: Melhoria ou Inovação</strong></td>
-            <td>Facilita o envio: quem quer relatar um problema ou gargalo do dia a dia escolhe <em>Proposta de Melhoria</em>; quem quer sugerir uma ideia nova escolhe <em>Ideia de Inovação</em>.</td>
+            <td><strong>Duas entradas simples: Melhoria ou Inovação</strong></td>
+            <td>Evita confusão na hora de enviar. O colaborador escolhe apenas se quer corrigir uma dificuldade atual (<em>Melhoria</em>) ou sugerir algo novo (<em>Inovação</em>), com perguntas guiadas para cada caso.</td>
           </tr>
           <tr>
-            <td><strong>Uma única ação pode resolver vários relatos</strong></td>
-            <td>Pessoas diferentes relatam o mesmo problema com palavras diferentes. Ligar todos esses relatos a uma única ação no Kanban evita trabalho duplicado e mostra quantas pessoas sentem aquela dificuldade.</td>
+            <td><strong>Uma única Ação pode agrupar vários Relatos</strong></td>
+            <td>Cinco operadores podem relatar o mesmo gargalo com palavras diferentes. Vincular todos os 5 relatos a uma única ação no Kanban evita criar 5 tarefas repetidas e mostra ao comitê o tamanho real do impacto.</td>
           </tr>
           <tr>
-            <td><strong>Kanban de ações, e não de relatos</strong></td>
-            <td>A gestão acompanha o plano de trabalho que está sendo executado. Os relatos ficam vinculados à ação e mudam para <em>Solucionado</em> automaticamente quando a ação é concluída.</td>
+            <td><strong>Quadro Kanban de Ações, e não de Relatos</strong></td>
+            <td>O comitê gerencia o plano de trabalho que está sendo feito. Quando a ação anda no Kanban e chega a <em>Concluído</em>, todos os relatos ligados a ela mudam sozinhos para <em>Solucionado</em>.</td>
           </tr>
           <tr>
-            <td><strong>Critério objetivo de priorização</strong></td>
-            <td>A Matriz GUT (para problemas/melhorias) e a Matriz Impacto × Esforço (para ideias de inovação) dão uma régua justa para decidir o que fazer primeiro, evitando decisões no chute.</td>
+            <td><strong>Priorização com notas descritas (GUT e Impacto × Esforço)</strong></td>
+            <td>Acaba com a disputa subjetiva de qual problema é mais urgente. As notas de 1 a 5 têm descrição clara e o sistema calcula a prioridade sozinho.</td>
           </tr>
           <tr>
-            <td><strong>Plano 5W2H dentro da própria ficha</strong></td>
-            <td>O plano completo (o quê, por quê, onde, quando, quem, como e quanto custa) fica salvo dentro do próprio cartão da ação, sem planilhas ou links separados que se perdem.</td>
+            <td><strong>Plano 5W2H dentro da própria ficha da ação</strong></td>
+            <td>Ninguém precisa procurar planilhas ou e-mails antigos. O quê, por quê, onde, quem, como, quanto custa e o prazo ficam gravados dentro do próprio cartão da ação.</td>
           </tr>
           <tr>
             <td><strong>Fazer não é o mesmo que resolver (Auditoria de Eficácia)</strong></td>
-            <td>Concluir a tarefa não encerra o ciclo. Na tela <em>Melhoria Contínua</em>, o gestor ou comitê confere na prática se o problema realmente parou de acontecer. Se não resolveu, a ação é reaberta.</td>
+            <td>Executar uma tarefa não garante que o problema acabou. Toda ação concluída vai para a aba <em>Melhoria Contínua</em> para ser auditada na prática. Se não resolveu, é reaberta com um clique.</td>
+          </tr>
+          <tr>
+            <td><strong>Mapeamento de Processos integrado ao dia a dia</strong></td>
+            <td>Muitos problemas acontecem porque cada pessoa faz o processo de um jeito. A aba <em>Mapeamento de Processos</em> documenta o passo a passo oficial com checklist para consulta, simulação e impressão em folha A4.</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>1.3 Diferença entre Proposta de Melhoria e Ideia de Inovação</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">1.3</span>
+        <span>Diferença prática: Proposta de Melhoria vs. Ideia de Inovação</span>
+      </h2>
+
       <div class="grid-2">
         <div class="box box-top-grafite">
           <div class="box-title">
             <span>Proposta de Melhoria</span>
-            <span class="pill">Foco: Corrigir e Otimizar</span>
+            <span class="pill">Corrigir o que atrapalha hoje</span>
           </div>
           <p>
-            Usada quando algo no trabalho atual gera atraso, retrabalho, desperdício, falha de comunicação entre setores, defeito de qualidade ou risco à segurança.
+            <strong>Quando usar:</strong> Sempre que existir um problema, gargalo, retrabalho, perda de tempo, desperdício de matéria-prima, falha de comunicação entre setores, máquina com falha recorrente ou risco à qualidade e segurança.
           </p>
-          <p style="margin-bottom: 0;">
-            <strong>Exemplo:</strong> <em>"Na linha de corte, as chapas chegam sem identificação do pedido, gerando perda de tempo para conferir com o setor comercial."</em>
+          <p>
+            <strong>Como o sistema trata:</strong> Prioriza pela <strong>Matriz GUT</strong> (Gravidade × Urgência × Tendência) para atacar primeiro o que causa maior estrago ou risco.
+          </p>
+          <p class="small-caption" style="margin:0;">
+            <strong>Exemplo real:</strong> <em>"As peças chegam para a pintura sem confirmação de qual lote tem urgência de embarque, gerando troca de fila no meio do turno."</em>
           </p>
         </div>
 
         <div class="box box-top-verde">
           <div class="box-title">
             <span>Ideia de Inovação</span>
-            <span class="pill pill-verde">Foco: Criar e Inovar</span>
+            <span class="pill pill-verde">Criar algo novo que traga ganho</span>
           </div>
           <p>
-            Usada quando o colaborador enxerga uma oportunidade de criar uma ferramenta, automação, painel, novo método de trabalho ou melhoria em produto/serviço.
+            <strong>Quando usar:</strong> Quando o colaborador enxerga uma oportunidade de implementar uma ferramenta nova, automação, melhoria no desenho do produto, reaproveitamento de recursos ou novo controle digital.
           </p>
-          <p style="margin-bottom: 0;">
-            <strong>Exemplo:</strong> <em>"Criar um painel simples de controle de retalhos de chapa para reaproveitamento imediato antes de abrir uma chapa nova."</em>
+          <p>
+            <strong>Como o sistema trata:</strong> Prioriza pela <strong>Matriz Impacto × Esforço</strong> (destacando <em>Vitórias Rápidas</em> e <em>Projetos Estratégicos</em>) e soma pontos de criatividade já no envio identificado.
+          </p>
+          <p class="small-caption" style="margin:0;">
+            <strong>Exemplo real:</strong> <em>"Criar um gabarito regulável na bancada de montagem que serve para 4 modelos de peças diferentes, reduzindo o tempo de preparação pela metade."</em>
           </p>
         </div>
       </div>
 
-      <h2>1.4 Quando surgir uma ideia ou melhoria: O que fazer?</h2>
-      <p>
-        Todo apontamento percorre <strong>5 etapas claras</strong> dentro da empresa. Veja o fluxograma visual abaixo e o papel de cada responsável:
-      </p>
+      <h2 class="sec-title">
+        <span class="sec-num">1.4</span>
+        <span>Quando surgir uma ideia ou melhoria: O que fazer passo a passo</span>
+      </h2>
 
       <!-- FLUXOGRAMA VISUAL 1 (FUNDO BRANCO) -->
       <div class="flowchart-container">
-        <div class="flowchart-header">Fluxograma 1 — Caminho Completo de uma Ideia ou Melhoria (Ciclo PDCA)</div>
+        <div class="flowchart-header">
+          <span>Fluxograma 1 — O Ciclo Completo da Ideia ao Resultado Padronizado</span>
+          <span>Fundo Branco • Ciclo PDCA</span>
+        </div>
         <div class="flow-steps-row">
           <div class="flow-node">
             <div>
-              <div class="flow-node-step">Etapa 1</div>
-              <div class="flow-node-title">Envio do Relato ou Ideia</div>
-              <div class="flow-node-text">Colaborador lê o QR Code do mural ou acessa o sistema, responde 3 passos simples e recebe o <strong>Protocolo</strong>.</div>
+              <div class="flow-node-step">Passo 1 • Captação</div>
+              <div class="flow-node-title">Registrar no Sistema</div>
+              <div class="flow-node-text">Aponte o celular para o QR Code do mural ou acesse <em>Nova Contribuição</em>. Responda os 3 passos e guarde o <strong>Protocolo</strong>.</div>
             </div>
-            <div class="flow-node-owner">Quem faz: Colaborador</div>
+            <div class="flow-node-owner">Responsável: Colaborador</div>
           </div>
 
           <div class="flow-connector">&#8594;</div>
 
           <div class="flow-node">
             <div>
-              <div class="flow-node-step">Etapa 2</div>
-              <div class="flow-node-title">Triagem em Relatos</div>
-              <div class="flow-node-text">Lê o relato em até 7 dias: transfere se for de outra área, recusa com justificativa ou <strong>cria/vincula uma Ação</strong>.</div>
+              <div class="flow-node-step">Passo 2 • Triagem</div>
+              <div class="flow-node-title">Analisar em Relatos</div>
+              <div class="flow-node-text">Em até 7 dias, o gestor lê na aba <em>Relatos</em>: transfere de setor, vincula a uma ação já aberta, cria nova ação ou recusa com justificativa.</div>
             </div>
-            <div class="flow-node-owner">Quem faz: Gestor / Dono</div>
+            <div class="flow-node-owner">Responsável: Gestor / Dono</div>
           </div>
 
           <div class="flow-connector">&#8594;</div>
 
           <div class="flow-node">
             <div>
-              <div class="flow-node-step">Etapa 3</div>
-              <div class="flow-node-title">Priorização e Plano 5W2H</div>
-              <div class="flow-node-text">Dá as notas de prioridade (GUT ou Impacto×Esforço), define responsável, prazo e preenche o <strong>5W2H</strong>.</div>
+              <div class="flow-node-step">Passo 3 • Planejamento</div>
+              <div class="flow-node-title">Priorizar e Montar 5W2H</div>
+              <div class="flow-node-text">No <em>Kanban</em>, define-se o responsável, as notas GUT ou Impacto×Esforço, os 7 campos do <strong>5W2H</strong> e o prazo final.</div>
             </div>
-            <div class="flow-node-owner">Quem faz: Comitê / Gestor</div>
+            <div class="flow-node-owner">Responsável: Comitê / Gestor</div>
           </div>
 
           <div class="flow-connector">&#8594;</div>
 
           <div class="flow-node">
             <div>
-              <div class="flow-node-step">Etapa 4</div>
-              <div class="flow-node-title">Execução e Entrega</div>
-              <div class="flow-node-text">Executa o plano dentro do prazo e move para <strong>Concluído</strong> registrando o resultado e a evidência.</div>
+              <div class="flow-node-step">Passo 4 • Execução</div>
+              <div class="flow-node-title">Entregar com Evidência</div>
+              <div class="flow-node-text">A equipe executa dentro do prazo e move para <strong>Concluído</strong> descrevendo o resultado obtido e a evidência prática.</div>
             </div>
-            <div class="flow-node-owner">Quem faz: Responsável</div>
+            <div class="flow-node-owner">Responsável: Executor da Ação</div>
           </div>
 
           <div class="flow-connector">&#8594;</div>
 
           <div class="flow-node">
             <div>
-              <div class="flow-node-step">Etapa 5</div>
-              <div class="flow-node-title">Auditoria e Premiação</div>
-              <div class="flow-node-text">Confere na prática se foi <strong>Eficaz</strong> (ou reabre se precisar de ajuste) e contabiliza pontos no Ranking.</div>
+              <div class="flow-node-step">Passo 5 • Padronização</div>
+              <div class="flow-node-title">Auditar e Atualizar Fluxo</div>
+              <div class="flow-node-text">Confere-se a eficácia em <em>Melhoria Contínua</em> e, se mudou a rotina, atualiza-se o checklist em <em>Mapeamento de Processos</em>.</div>
             </div>
-            <div class="flow-node-owner">Quem faz: Gestor / Diretoria</div>
+            <div class="flow-node-owner">Responsável: Gestor / Diretoria</div>
           </div>
         </div>
       </div>
 
-      <div class="callout callout-alert">
-        <strong>Regra de Exceção — Risco à Segurança:</strong> Se um relato apontar risco imediato de acidente ou segurança de alguém, o gestor ou dono do processo aciona imediatamente o responsável por segurança do trabalho no mesmo dia, sem esperar a reunião do comitê.
-      </div>
+      <h2 class="sec-title">
+        <span class="sec-num">1.5</span>
+        <span>Responsáveis por Etapa (Quem faz o quê na empresa)</span>
+      </h2>
 
-      <h2>1.5 Responsáveis por Etapa (Papéis no Programa)</h2>
       <table>
         <thead>
           <tr>
-            <th style="width: 20%;">Papel</th>
-            <th style="width: 22%;">Quem exerce</th>
-            <th>Responsabilidades práticas no processo</th>
-            <th style="width: 16%;">Dedicação</th>
+            <th style="width: 19%;">Papel no Programa</th>
+            <th style="width: 21%;">Quem exerce</th>
+            <th>O que faz na prática em cada etapa</th>
+            <th style="width: 15%;">Frequência</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Patrocinador / Diretoria</strong></td>
+            <td><strong>Patrocinador e Diretoria</strong></td>
             <td>Sócios e Diretores</td>
-            <td>Participa da reunião do comitê, desempata decisões estratégicas, cobra prazos vencidos, libera recursos de orçamento e aprova as premiações trimestrais e anuais.</td>
+            <td>Preside a reunião do comitê, desempata decisões sobre projetos estratégicos, cobra ações com prazo vencido, aprova orçamentos e valida os premiados do trimestre e do ano.</td>
             <td>Reuniões do comitê e revisões</td>
           </tr>
           <tr>
             <td><strong>Dono do Processo</strong></td>
-            <td>Coordenador de Melhoria Contínua / RH</td>
-            <td>Acompanha semanalmente se há relatos parados sem ação, apoia a triagem entre áreas, prepara a pauta da reunião, registra ata e divulga os comunicados no mural.</td>
+            <td>Coordenador de Melhoria Contínua ou RH (com substituto nomeado)</td>
+            <td>Monitora toda segunda-feira se existem relatos parados há mais de 7 dias sem ação, organiza a pauta da reunião, registra a ata e publica o comunicado de resultados nos murais.</td>
             <td>2 a 3 horas por semana</td>
           </tr>
           <tr>
             <td><strong>Gestor de Área</strong></td>
-            <td>Líder / Gestor de cada departamento</td>
-            <td>Analisa os relatos enviados para a sua área, cria ou vincula ações no Kanban, preenche a priorização e o 5W2H, conduz a execução e faz a verificação de eficácia da sua área.</td>
+            <td>Líder / Gestor de cada setor da empresa</td>
+            <td>Faz a triagem dos relatos direcionados à sua área, cria e prioriza ações no Kanban, preenche o 5W2H, audita a eficácia das ações concluídas do seu setor e mantém os fluxos de processos da área atualizados.</td>
             <td>Rotina semanal</td>
           </tr>
           <tr>
             <td><strong>Responsável pela Ação</strong></td>
-            <td>Gestor ou membro designado da equipe</td>
-            <td>Acompanha suas ações pelo <em>Meu Painel</em>, executa as etapas combinadas no 5W2H antes do vencimento do prazo e registra a evidência de conclusão.</td>
-            <td>Conforme a ação</td>
+            <td>Gestor ou colaborador designado na ficha</td>
+            <td>Acompanha suas entregas e alertas de vencimento pelo menu <em>Meu Painel</em>, coordena a execução prática com a equipe e registra a evidência ao concluir.</td>
+            <td>Conforme o prazo da ação</td>
           </tr>
           <tr>
             <td><strong>Colaboradores</strong></td>
-            <td>Todos os funcionários da empresa</td>
-            <td>Enviam propostas de melhoria e ideias de inovação pelo QR Code ou pelo sistema e acompanham o andamento pelo número de protocolo.</td>
+            <td>Todos os profissionais da Metalúrgica GR</td>
+            <td>Enviam ideias e propostas de melhoria, consultam seus protocolos, utilizam os checklists impressos ou simulados em <em>Mapeamento de Processos</em> e participam das melhorias.</td>
             <td>Livre no dia a dia</td>
           </tr>
         </tbody>
@@ -895,174 +1129,141 @@
     </section>
 
     <!-- ========================================================================
-         PARTE 2 — COMO FUNCIONA O SISTEMA INOVA GR
+         PARTE 2 — GUIA PROFUNDO DE CADA ETAPA NO SISTEMA
          ======================================================================== -->
     <section class="part-break">
-      <div class="part-banner">
-        <div>
-          <span class="part-label">Parte 2</span>
-          <div class="part-title">Como Funciona o Sistema Inova GR e Regras de Uso</div>
+      <div class="part-header-box">
+        <span class="part-badge">Parte 02</span>
+        <div class="part-main-title">Guia Profundo de Cada Etapa no Sistema</div>
+        <p class="part-subtitle">Explicação detalhada de todas as telas e regras operacionais: Captação, Triagem em Relatos, Priorização, Plano 5W2H, Kanban e Auditoria.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">2.1</span>
+        <span>Etapa 1 — Captação de Ideias e Melhorias (Com ou Sem Login)</span>
+      </h2>
+
+      <p>
+        A porta de entrada do programa foi desenhada para que nenhum colaborador deixe de participar por falta de computador ou senha. Existem duas formas de enviar:
+      </p>
+
+      <div class="grid-2">
+        <div class="box box-top-grafite">
+          <div class="box-title">
+            <span>1. Pelo Celular via QR Code (Sem Login)</span>
+            <span class="pill">Rota: /enviar</span>
+          </div>
+          <p style="margin-bottom: 6px;">
+            Cartazes fixados nos murais da fábrica e no refeitório trazem o QR Code oficial. Ao apontar a câmera do celular, abre-se direto o formulário em 3 passos rápidos, sem pedir e-mail ou senha.
+          </p>
+          <p class="small-caption" style="margin:0;">
+            <strong>Como imprimir o cartaz:</strong> Qualquer usuário logado pode ir em <em>Nova Contribuição</em> e clicar no botão <strong>Abrir Link / QR Code</strong> para imprimir o cartaz A4 pronto.
+          </p>
+        </div>
+
+        <div class="box box-top-verde">
+          <div class="box-title">
+            <span>2. Pelo Sistema Logado</span>
+            <span class="pill pill-verde">Menu: Nova Contribuição</span>
+          </div>
+          <p style="margin-bottom: 6px;">
+            Quando o colaborador, gestor ou diretor já está com o sistema aberto, basta clicar em <strong>Nova Contribuição</strong> no menu lateral esquerdo. O sistema já reconhece automaticamente o nome e o setor do usuário.
+          </p>
+          <p class="small-caption" style="margin:0;">
+            <strong>Vantagem:</strong> Todas as propostas enviadas ficam listadas automaticamente na tela <em>Meu Painel</em> do usuário.
+          </p>
         </div>
       </div>
 
-      <h2>2.1 Visão Geral das Telas do Sistema</h2>
+      <h3 class="sub-title">O que acontece nos 3 passos do formulário de envio</h3>
+      <ol class="step-list">
+        <li>
+          <span class="step-badge">1</span>
+          <div class="step-body">
+            <strong>Passo 1 — Contexto ou Apresentação da Ideia</strong>
+            Se escolheu <em>Proposta de Melhoria</em>, informa o assunto (Processos, Sistemas/Planilhas, Comunicação, Equipamentos, Qualidade/Segurança, Produtos ou Outro) e em qual local/máquina ocorre. Se escolheu <em>Ideia de Inovação</em>, dá um nome para a ideia, escolhe o assunto e descreve o que imagina.
+          </div>
+        </li>
+        <li>
+          <span class="step-badge">2</span>
+          <div class="step-body">
+            <strong>Passo 2 — Diagnóstico, Impacto e Sugestão</strong>
+            Explica como funciona hoje, qual o impacto principal (perda de tempo, custo/desperdício, retrabalho, segurança, atendimento ao cliente) e, se já tiver uma sugestão de como resolver ou colocar em prática, descreve com suas palavras.
+          </div>
+        </li>
+        <li>
+          <span class="step-badge">3</span>
+          <div class="step-body">
+            <strong>Passo 3 — Área Destino e Identificação (Identificado ou Anônimo)</strong>
+            Escolhe qual setor deve avaliar a proposta (se não souber, pode marcar <em>"Não sei / Preciso de orientação"</em>) e define se deseja <strong>se identificar</strong> (necessário para somar pontos no Ranking de Premiações) ou <strong>enviar anonimamente</strong>. Ao clicar em Enviar, recebe na hora o <strong>Número de Protocolo</strong> (ex.: <code>#28</code>), que pode ser consultado a qualquer momento em <code>/consultar</code>.
+          </div>
+        </li>
+      </ol>
+
+      <h2 class="sec-title">
+        <span class="sec-num">2.2</span>
+        <span>Etapa 2 — Triagem na Tela Relatos (As 4 Decisões do Gestor)</span>
+      </h2>
+
       <p>
-        O sistema foi organizado em telas simples, separadas entre o uso operacional de todos os colaboradores, a gestão de processos dos setores e a visão estratégica da diretoria:
+        Todo relato enviado chega imediatamente na primeira coluna (<strong>Sem ação</strong>) da tela <strong>Relatos</strong>. A meta de governança da empresa é que <strong>nenhum relato permaneça mais de 7 dias sem ação</strong>. Ao clicar sobre o cartão do relato, abre-se uma janela com todas as respostas do colaborador e 4 caminhos possíveis:
       </p>
 
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 22%;">Tela do Sistema</th>
-            <th>O que mostra e para que serve</th>
-            <th style="width: 22%;">Quando usar</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Envio Público (QR Code) e Nova Contribuição</strong></td>
-            <td>Formulário guiado em 3 passos para enviar uma Proposta de Melhoria ou Ideia de Inovação (identificado ou anônimo). Também permite imprimir o cartaz com QR Code para os murais.</td>
-            <td>Sempre que surgir um problema ou ideia</td>
-          </tr>
-          <tr>
-            <td><strong>Consulta Pública de Protocolo (<code>/consultar</code>)</strong></td>
-            <td>Página aberta onde qualquer colaborador digita o número do protocolo (ex.: <code>#28</code>) e vê na hora se está <em>Sem ação</em>, <em>Em andamento</em>, <em>Solucionado</em> ou <em>Recusado</em>.</td>
-            <td>Acompanhamento no chão de fábrica</td>
-          </tr>
-          <tr>
-            <td><strong>Meu Painel</strong></td>
-            <td>Mostra ao usuário logado todas as contribuições que ele já enviou e a lista de <strong>Minhas Pendências no Kanban</strong> (ações em que ele é o responsável), com alertas de prazo.</td>
-            <td>Rotina diária individual</td>
-          </tr>
-          <tr>
-            <td><strong>Relatos</strong></td>
-            <td>Caixa de entrada organizada em 4 colunas: <em>Sem ação</em>, <em>Com ação em andamento</em>, <em>Solucionados</em> e <em>Recusados</em>. É onde os relatos são analisados e ligados a ações.</td>
-            <td>Triagem semanal</td>
-          </tr>
-          <tr>
-            <td><strong>Kanban</strong></td>
-            <td>Quadro com uma ficha por ação, passando pelas etapas <em>Em análise</em>, <em>Aprovado</em>, <em>Em execução</em>, <em>Em verificação</em>, <em>Concluído</em> e <em>Recusado</em>. Guarda a prioridade, o 5W2H e os relatos ligados.</td>
-            <td>Gestão semanal e reunião do comitê</td>
-          </tr>
-          <tr>
-            <td><strong>Melhoria Contínua</strong></td>
-            <td>Lista todas as ações que já foram concluídas no Kanban para que o gestor ou a diretoria verifique, após um tempo na prática, se a solução foi <em>Eficaz</em> ou <em>Necessita ajuste</em>.</td>
-            <td>Auditoria pós-implantação</td>
-          </tr>
-          <tr>
-            <td><strong>Painel</strong></td>
-            <td>Resumo executivo com os 5 indicadores principais, evolução mensal de relatos recebidos vs. ações concluídas, assuntos mais recorrentes e tabela de prioridades.</td>
-            <td>Início da reunião do comitê e diretoria</td>
-          </tr>
-          <tr>
-            <td><strong>Premiações</strong></td>
-            <td>Ranking automático dos colaboradores identificados que mais contribuíram com ideias e soluções, com filtro mensal, anual e histórico de entregas.</td>
-            <td>Fechamentos mensais, trimestrais e anuais</td>
-          </tr>
-          <tr>
-            <td><strong>Administração</strong></td>
-            <td>Cadastro e edição das Áreas (setores) da empresa e controle de Usuários e Permissões de acesso.</td>
-            <td>Configuração pela Diretoria</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2>2.2 Da Triagem em Relatos ao Quadro Kanban (Regras e Travas)</h2>
-      <p>
-        Um <strong>relato</strong> é o apontamento enviado pelo colaborador. Uma <strong>ação</strong> é o que a empresa vai fazer para resolver um ou mais relatos. O sistema possui travas inteligentes para garantir que nenhuma ação avance sem planejamento:
-      </p>
-
-      <!-- FLUXOGRAMA VISUAL 2 (DECISÕES E TRAVAS - FUNDO BRANCO) -->
+      <!-- FLUXOGRAMA VISUAL 2 (DECISÕES DA TRIAGEM - FUNDO BRANCO) -->
       <div class="flowchart-container">
-        <div class="flowchart-header">Fluxograma 2 — Decisões na Triagem e Travas de Avanço no Kanban</div>
-        <div class="flow-steps-row">
-          <div class="flow-node">
-            <div>
-              <div class="flow-node-step">1. Em Análise</div>
-              <div class="flow-node-title">Ação Criada</div>
-              <div class="flow-node-text">Ação aberta a partir de um ou mais relatos. Aguarda definição de prioridade.</div>
-            </div>
-            <div class="flow-node-owner">Exige: Título e Tipo</div>
-          </div>
-
-          <div class="flow-connector">&#8594;</div>
-
-          <div class="flow-node">
-            <div>
-              <div class="flow-node-step">2. Aprovado</div>
-              <div class="flow-node-title">Priorizada</div>
-              <div class="flow-node-text">Decidiu-se fazer. O responsável prepara o detalhamento do plano.</div>
-            </div>
-            <div class="flow-node-owner">Trava: Responsável + GUT ou Impacto×Esforço</div>
-          </div>
-
-          <div class="flow-connector">&#8594;</div>
-
-          <div class="flow-node">
-            <div>
-              <div class="flow-node-step">3. Em Execução</div>
-              <div class="flow-node-title">Mão na Massa</div>
-              <div class="flow-node-text">O plano está sendo executado pela equipe dentro do prazo estipulado.</div>
-            </div>
-            <div class="flow-node-owner">Trava: 5W2H completo + Prazo de entrega</div>
-          </div>
-
-          <div class="flow-connector">&#8594;</div>
-
-          <div class="flow-node">
-            <div>
-              <div class="flow-node-step">4. Em Verificação</div>
-              <div class="flow-node-title">Conferência</div>
-              <div class="flow-node-text">A entrega foi feita e aguarda conferência do resultado obtido.</div>
-            </div>
-            <div class="flow-node-owner">Trava: Plano 5W2H e Prazo preenchidos</div>
-          </div>
-
-          <div class="flow-connector">&#8594;</div>
-
-          <div class="flow-node">
-            <div>
-              <div class="flow-node-step">5. Concluído</div>
-              <div class="flow-node-title">Entregue</div>
-              <div class="flow-node-text">Relatos ligados mudam sozinhos para <em>Solucionado</em> e ação vai para auditoria.</div>
-            </div>
-            <div class="flow-node-owner">Trava: Evidência / Resultado Obtido</div>
-          </div>
+        <div class="flowchart-header">
+          <span>Fluxograma 2 — Os 4 Caminhos da Triagem na Tela Relatos</span>
+          <span>Aba Relatos</span>
         </div>
-
-        <div class="flow-branches">
-          <div class="flow-branch-item">
-            <strong>E se a ação for Recusada?</strong>
-            Para mover para a coluna <em>Recusado</em>, o sistema exige o preenchimento obrigatório da <strong>Justificativa de Recusa</strong>.
+        <div class="grid-4" style="margin: 0;">
+          <div class="box box-top-grafite" style="padding: 10px 12px;">
+            <div class="box-title" style="font-size: 12px;">1. Transferir Área</div>
+            <p class="small-caption" style="margin:0;">
+              O relato caiu no setor errado? Escolha o setor correto em <em>Transferir Área Responsável</em> e salve. Ele vai na hora para a fila do outro gestor.
+            </p>
           </div>
-          <div class="flow-branch-item">
-            <strong>E se precisar de outro setor?</strong>
-            Dentro da ficha da ação (Aba 3 — <em>Parecer Técnico</em>), é possível pedir avaliação técnica de outro gestor antes de aprovar.
+          <div class="box box-top-verde" style="padding: 10px 12px;">
+            <div class="box-title" style="font-size: 12px;">2. Criar Nova Ação</div>
+            <p class="small-caption" style="margin:0;">
+              É um problema ou ideia nova que vai virar plano de trabalho? Clique em <strong>+ Criar Nova Ação no Kanban</strong>. O relato muda para <em>Em andamento</em>.
+            </p>
           </div>
-          <div class="flow-branch-item">
-            <strong>E se o resultado não se mantiver?</strong>
-            Na tela <em>Melhoria Contínua</em>, ao marcar <strong>Necessita ajuste</strong>, a ação é reaberta e volta para <em>Em execução</em>.
+          <div class="box box-top-ambar" style="padding: 10px 12px;">
+            <div class="box-title" style="font-size: 12px;">3. Vincular a Ação</div>
+            <p class="small-caption" style="margin:0;">
+              Outro colega já relatou o mesmo problema e já existe ação aberta? Selecione a ação existente e clique em <strong>Salvar Triagem</strong>.
+            </p>
+          </div>
+          <div class="box box-top-vermelho" style="padding: 10px 12px;">
+            <div class="box-title" style="font-size: 12px;">4. Recusar / Solucionar</div>
+            <p class="small-caption" style="margin:0;">
+              Se já foi resolvido na hora, clique em <em>Marcar como Solucionado</em>. Se for inviável, clique em <em>Recusar Relato</em> e escreva a justificativa obrigatória.
+            </p>
           </div>
         </div>
       </div>
 
-      <h2>2.3 Como Priorizar Ações no Kanban</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">2.3</span>
+        <span>Etapa 3 — Priorização Inteligente no Kanban (GUT e Impacto × Esforço)</span>
+      </h2>
+
       <p>
-        Ao abrir um cartão no Kanban (Aba 1), o sistema oferece duas ferramentas de priorização conforme a natureza da ação:
+        Quando uma ação é criada no <strong>Kanban</strong>, ela nasce na primeira coluna (<strong>Em análise</strong>). Clicando no cartão da ação, abrimos a <strong>Aba 1 — Detalhes &amp; Priorização</strong>, onde definimos a <strong>Área Responsável</strong>, o <strong>Responsável pela Execução</strong> (filtrado pelos membros daquela área) e aplicamos a matriz de priorização:
       </p>
 
-      <h3>A) Matriz GUT — Usada para Propostas de Melhoria</h3>
+      <h3 class="sub-title">A) Como dar notas na Matriz GUT (Para Melhorias de Processo)</h3>
       <p>
-        Damos uma nota de <strong>1 a 5</strong> para <strong>Gravidade</strong>, <strong>Urgência</strong> e <strong>Tendência</strong>. O sistema multiplica automaticamente as três notas (<code>G × U × T</code>, gerando de 1 a 125 pontos) e ordena os cartões da maior para a menor prioridade:
+        Clique nas notas de <strong>1 a 5</strong> para cada pergunta abaixo. O sistema multiplica <code>Gravidade × Urgência × Tendência</code> (de 1 a 125 pontos) e ordena automaticamente a coluna do Kanban da maior nota para a menor:
       </p>
 
       <table>
         <thead>
           <tr>
-            <th style="width: 8%;">Nota</th>
-            <th style="width: 31%;">Gravidade: qual o tamanho do impacto se nada for feito?</th>
-            <th style="width: 31%;">Urgência: quanto tempo temos antes que o problema estoure?</th>
-            <th style="width: 30%;">Tendência: se deixarmos como está, o problema piora?</th>
+            <th style="width: 7%;">Nota</th>
+            <th style="width: 31%;">G — Gravidade<br /><span style="font-weight:400;">Qual o tamanho do estrago se nada for feito?</span></th>
+            <th style="width: 31%;">U — Urgência<br /><span style="font-weight:400;">Quanto tempo temos antes que o problema estoure?</span></th>
+            <th style="width: 31%;">T — Tendência<br /><span style="font-weight:400;">Se deixarmos como está, o problema piora?</span></th>
           </tr>
         </thead>
         <tbody>
@@ -1076,494 +1277,872 @@
             <td><strong>2</strong></td>
             <td>Pouco grave (pequeno atraso ou retrabalho simples)</td>
             <td>Pouco urgente (pode ser planejado para os próximos meses)</td>
-            <td>Piora devagar (degradação lenta a longo prazo)</td>
+            <td>Vai piorar a longo prazo (degradação lenta)</td>
           </tr>
           <tr>
             <td><strong>3</strong></td>
-            <td>Grave (prejudica produtividade ou gera desperdício recorrente)</td>
+            <td>Grave (prejudica a produtividade ou gera desperdício recorrente)</td>
             <td>Urgente (precisa de atenção nas próximas semanas)</td>
-            <td>Piora a médio prazo (cresce nos próximos meses)</td>
+            <td>Vai piorar a médio prazo (cresce nos próximos meses)</td>
           </tr>
           <tr>
             <td><strong>4</strong></td>
-            <td>Muito grave (risco de parada de linha, custo alto ou afeta cliente)</td>
+            <td>Muito grave (risco de parada de linha, perda financeira alta ou defeito ao cliente)</td>
             <td>Muito urgente (precisa ser resolvido nos próximos dias)</td>
-            <td>Piora rápido (se agrava a cada semana ou turno)</td>
+            <td>Vai piorar rapidamente (se agrava a cada semana/turno)</td>
           </tr>
           <tr>
             <td><strong>5</strong></td>
-            <td>Extremamente grave (risco de acidente, interdição ou parada total)</td>
+            <td>Extremamente grave (risco iminente de acidente, interdição ou parada total)</td>
             <td>Ação imediata (precisa ser atacado hoje/agora)</td>
-            <td>Piora imediatamente (efeito bola de neve imediato)</td>
+            <td>Vai piorar imediatamente (efeito bola de neve imediato)</td>
           </tr>
         </tbody>
       </table>
 
       <div class="grid-3">
-        <div class="box">
-          <div class="box-title"><span>Baixa Prioridade</span><span class="pill pill-verde">1 a 26 pts</span></div>
-          <p style="margin:0;">Entra no fluxo normal de programação do setor.</p>
+        <div class="box box-top-verde">
+          <div class="box-title"><span>Prioridade Baixa</span><span class="pill pill-verde">1 a 26 pontos</span></div>
+          <p class="small-caption" style="margin:0;">Entra na programação normal do setor sem atropelar urgências.</p>
         </div>
-        <div class="box">
-          <div class="box-title"><span>Média Prioridade</span><span class="pill pill-ambar">27 a 63 pts</span></div>
-          <p style="margin:0;">Requer programação e acompanhamento no curto prazo.</p>
+        <div class="box box-top-ambar">
+          <div class="box-title"><span>Prioridade Média</span><span class="pill pill-ambar">27 a 63 pontos</span></div>
+          <p class="small-caption" style="margin:0;">Deve ser programada para execução no curto prazo.</p>
         </div>
-        <div class="box">
-          <div class="box-title"><span>Prioridade Crítica</span><span class="pill pill-vermelho">64 a 125 pts</span></div>
-          <p style="margin:0;">Exige ação imediata e prioridade máxima da gestão.</p>
+        <div class="box box-top-vermelho">
+          <div class="box-title"><span>Prioridade Crítica</span><span class="pill pill-vermelho">64 a 125 pontos</span></div>
+          <p class="small-caption" style="margin:0;">Fica no topo da coluna e exige acompanhamento imediato da gestão.</p>
         </div>
       </div>
 
-      <h3>B) Matriz Impacto × Esforço — Usada para Ideias de Inovação</h3>
+      <h3 class="sub-title">B) Como avaliar pela Matriz Impacto × Esforço (Para Ideias de Inovação)</h3>
       <p>
-        Para ideias novas, avaliamos de <strong>1 a 5</strong> o <strong>Impacto</strong> (benefício esperado) e o <strong>Esforço</strong> (complexidade, tempo e recurso necessários). O sistema classifica automaticamente a ideia em 4 quadrantes:
+        Para ideias de inovação, avaliamos o <strong>Impacto (1 a 5)</strong> — tamanho do benefício que a ideia trará — e o <strong>Esforço (1 a 5)</strong> — trabalho, tempo e investimento necessários para implantar. O sistema calcula a nota (<code>Impacto × (6 - Esforço)</code>, até 25 pts) e classifica em 4 quadrantes:
+      </p>
+
+      <div class="grid-2">
+        <div class="box box-top-verde">
+          <div class="box-title">
+            <span>1. Vitória Rápida</span>
+            <span class="pill pill-verde">Impacto 4–5 • Esforço 1–2</span>
+          </div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Prioridade máxima de inovação:</strong> Ideias que trazem grande retorno para a fábrica e são fáceis e baratas de colocar de pé. Devem ser aprovadas e executadas imediatamente.
+          </p>
+        </div>
+
+        <div class="box box-top-ambar">
+          <div class="box-title">
+            <span>2. Projeto Estratégico</span>
+            <span class="pill pill-ambar">Impacto 4–5 • Esforço 3–5</span>
+          </div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Exige planejamento e patrocínio da Diretoria:</strong> Gera excelente resultado, mas demanda orçamento, compra de equipamento ou várias semanas de desenvolvimento.
+          </p>
+        </div>
+
+        <div class="box box-top-grafite">
+          <div class="box-title">
+            <span>3. Ganho Incremental</span>
+            <span class="pill">Impacto 1–3 • Esforço 1–2</span>
+          </div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Melhorias simples de rotina:</strong> Impacto moderado, mas como o esforço é mínimo, podem ser feitas rapidamente pela própria equipe da área.
+          </p>
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span>4. Baixa Atratividade</span>
+            <span class="pill">Impacto 1–3 • Esforço 3–5</span>
+          </div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Reavaliar ou postergar:</strong> Ideias que consomem muito tempo ou dinheiro para pouco ganho prático no momento.
+          </p>
+        </div>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">2.4</span>
+        <span>Etapa 4 — Plano 5W2H, Travas do Kanban e Semáforo de Prazos</span>
+      </h2>
+
+      <p>
+        Na <strong>Aba 2 — Plano 5W2H &amp; Entrega</strong> da ficha da ação, o responsável detalha as 7 perguntas clássicas de execução. Veja exatamente como preencher cada campo:
       </p>
 
       <table>
         <thead>
           <tr>
-            <th style="width: 25%;">Quadrante</th>
-            <th style="width: 28%;">Combinação de Notas</th>
-            <th>Como conduzir na prática</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Vitória Rápida</strong></td>
-            <td>Impacto Alto (4 ou 5) e Esforço Baixo (1 ou 2)</td>
-            <td><strong>Executar imediatamente.</strong> Traz grande resultado com pouco esforço ou custo.</td>
-          </tr>
-          <tr>
-            <td><strong>Projeto Estratégico</strong></td>
-            <td>Impacto Alto (4 ou 5) e Esforço Médio/Alto (3 a 5)</td>
-            <td><strong>Planejar com cuidado.</strong> Gera grande retorno, mas exige cronograma, orçamento e acompanhamento próximo da diretoria.</td>
-          </tr>
-          <tr>
-            <td><strong>Ganho Incremental</strong></td>
-            <td>Impacto Moderado (1 a 3) e Esforço Baixo (1 ou 2)</td>
-            <td><strong>Encaixar na rotina.</strong> Melhorias simples e rápidas que ajudam a organizar o setor sem tomar grandes recursos.</td>
-          </tr>
-          <tr>
-            <td><strong>Baixa Atratividade</strong></td>
-            <td>Impacto Baixo (1 a 3) e Esforço Médio/Alto (3 a 5)</td>
-            <td><strong>Reavaliar ou postergar.</strong> Consome muito esforço para pouco retorno prático no momento.</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2>2.4 Plano de Ação 5W2H e Semáforo de Prazos</h2>
-      <p>
-        Na Aba 2 da ficha da ação (<em>Plano 5W2H &amp; Entrega</em>), o responsável detalha os 7 pontos que garantem que todos saibam o que fazer:
-      </p>
-
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 24%;">Pergunta (5W2H)</th>
-            <th>O que preencher na ficha</th>
+            <th style="width: 24%;">Campo do 5W2H</th>
+            <th style="width: 38%;">O que deve ser respondido</th>
+            <th>Exemplo prático bem preenchido</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>1. O quê será feito? (What)</strong></td>
-            <td>Descreva a entrega concreta (ex.: <em>"Instalar suporte de etiquetas na bancada de corte"</em>).</td>
+            <td>A entrega concreta (comece com verbo de ação: instalar, padronizar, criar, consertar).</td>
+            <td><em>"Instalar quadro de identificação de lotes urgentes na entrada da pintura."</em></td>
           </tr>
           <tr>
             <td><strong>2. Por quê será feito? (Why)</strong></td>
-            <td>Explique o ganho esperado ou o problema eliminado (ex.: <em>"Eliminar 20 min de espera por turno"</em>).</td>
+            <td>Qual ganho trará ou qual problema raiz será eliminado.</td>
+            <td><em>"Evitar pintura de lote errado e eliminar 40 min de parada por turno."</em></td>
           </tr>
           <tr>
             <td><strong>3. Onde será feito? (Where)</strong></td>
-            <td>Informe o setor, linha de produção, célula ou máquina exata.</td>
+            <td>Setor, linha, célula de produção ou máquina exata.</td>
+            <td><em>"Setor de Pintura — Corredor de recebimento de peças."</em></td>
           </tr>
           <tr>
             <td><strong>4. Quem participará? (Who)</strong></td>
-            <td>Liste as pessoas ou equipes de apoio envolvidas na execução além do responsável principal.</td>
+            <td>Pessoas ou setores de apoio que ajudarão o responsável principal.</td>
+            <td><em>"Carlos (Líder da Pintura) e Marcos (Manutenção)."</em></td>
           </tr>
           <tr>
             <td><strong>5. Como será feito? (How)</strong></td>
-            <td>Resumo dos passos práticos: compra, instalação, teste e orientação da equipe.</td>
+            <td>As etapas práticas para realizar a entrega e orientar o time.</td>
+            <td><em>"1. Fixar suporte metálico; 2. Criar fichas coloridas; 3. Orientar operadores no DDS."</em></td>
           </tr>
           <tr>
             <td><strong>6. Quanto custa? (How much)</strong></td>
-            <td>Valor estimado de investimento. Se a melhoria for feita apenas com recursos internos sem gasto financeiro, basta marcar a caixa <strong>"Não se enquadra (Sem custo)"</strong>.</td>
+            <td>Orçamento estimado. Se não houver gasto financeiro, marque a caixa <strong>"Não se enquadra (Sem custo)"</strong>.</td>
+            <td><em>"Não se enquadra"</em> (feito com sobra de chapa interna) ou <em>"R$ 350,00"</em>.</td>
           </tr>
           <tr>
             <td><strong>7. Quando / Prazo (When)</strong></td>
-            <td>Data limite de entrega. Alimenta automaticamente os alertas de prazo do sistema.</td>
+            <td>Data limite de entrega combinada na reunião.</td>
+            <td><em>"25/11/2026"</em> (controla os alertas automáticos de prazo).</td>
           </tr>
         </tbody>
       </table>
 
-      <div class="callout">
-        <strong>Como funciona o Semáforo de Prazos no Meu Painel e no Kanban:</strong>
-        <ul style="margin-top: 5px; margin-bottom: 0;">
-          <li><span class="pill pill-verde">No prazo</span> — Faltam mais de 3 dias para a data combinada.</li>
-          <li><span class="pill pill-ambar">Vence hoje / Vence em até 3d</span> — Alerta amarelo para priorizar a entrega nesta semana.</li>
-          <li><span class="pill pill-vermelho">Atrasado</span> — O prazo venceu e a ação ainda não foi concluída (aparece em destaque na reunião do comitê).</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         PARTE 3 — NÍVEIS DE USUÁRIO, ÁREAS E ADMINISTRAÇÃO
-         ======================================================================== -->
-    <section class="part-break">
-      <div class="part-banner">
-        <div>
-          <span class="part-label">Parte 3</span>
-          <div class="part-title">Níveis de Usuário, Gestão de Áreas e Administração</div>
-        </div>
-      </div>
-
-      <h2>3.1 Níveis de Usuário no Sistema</h2>
+      <h3 class="sub-title">Travas Obrigatórias para Mudar de Coluna no Kanban</h3>
       <p>
-        Para manter o sistema simples e organizado para cada função, existem <strong>3 níveis de acesso</strong>:
+        O sistema impede que cartões avancem no Kanban sem as informações essenciais. Se alguém tentar arrastar um cartão incompleto, a ficha se abre automaticamente destacando em amarelo o que falta:
       </p>
 
       <table>
         <thead>
           <tr>
-            <th style="width: 22%;">Nível de Usuário</th>
-            <th style="width: 28%;">Menus que enxerga</th>
-            <th>Regras de visibilidade e o que pode fazer</th>
+            <th style="width: 22%;">Coluna de Destino</th>
+            <th style="width: 38%;">O que significa estar nesta coluna</th>
+            <th>O que o sistema exige obrigatoriamente (Trava)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Colaborador / Operação</strong></td>
-            <td>
-              • Meu Painel<br />
-              • Nova Contribuição<br />
-              • Como Funciona<br />
-              <em>(mais acesso público via QR Code)</em>
-            </td>
-            <td>
-              Pode enviar propostas de melhoria e ideias de inovação (mesmo sem login pelo QR Code), consultar protocolos em <code>/consultar</code> e, quando logado, acompanhar suas submissões e as tarefas do Kanban em que foi colocado como responsável.
-            </td>
+            <td><strong>1. Em análise</strong></td>
+            <td>Ação recém-criada aguardando decisão e priorização.</td>
+            <td>Título da ação e Tipo (Melhoria ou Inovação).</td>
           </tr>
           <tr>
-            <td><strong>2. Gestor de Área</strong></td>
-            <td>
-              • Meu Painel, Nova Contribuição e Como Funciona<br />
-              • <strong>Relatos</strong><br />
-              • <strong>Kanban</strong><br />
-              • <strong>Melhoria Contínua</strong>
-            </td>
-            <td>
-              <strong>Visão focada no seu setor:</strong> Na tela <em>Relatos</em> e em <em>Melhoria Contínua</em>, enxerga apenas os registros da sua própria área. No <em>Kanban</em>, enxerga e movimenta as ações da sua área ou aquelas em que é responsável direto.
-            </td>
+            <td><strong>2. Aprovado</strong></td>
+            <td>Ação aprovada para entrar em planejamento detalhado.</td>
+            <td><strong>Responsável pela Execução</strong> + <strong>Notas GUT</strong> (ou <strong>Impacto e Esforço</strong>).</td>
           </tr>
           <tr>
-            <td><strong>3. Diretoria / Administrador</strong></td>
-            <td>
-              • Todos os menus anteriores<br />
-              • <strong>Painel</strong><br />
-              • <strong>Premiações</strong><br />
-              • <strong>Administração</strong>
-            </td>
-            <td>
-              <strong>Visão global de toda a empresa:</strong> Visualiza e filtra todas as áreas em todas as telas, pode criar/editar colunas do Kanban, ajustar as regras de pontuação em <em>Premiações</em> e gerenciar setores e usuários em <em>Administração</em>.
-            </td>
+            <td><strong>3. Em execução</strong></td>
+            <td>Plano fechado e equipe executando na prática.</td>
+            <td>Todos os campos do <strong>Plano 5W2H</strong> preenchidos + <strong>Prazo de entrega</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Em verificação</strong></td>
+            <td>Execução terminada, aguardando conferência da entrega.</td>
+            <td>Plano 5W2H completo + Prazo de entrega.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Concluído</strong></td>
+            <td>Entrega validada! Relatos ligados mudam para <em>Solucionado</em>.</td>
+            <td>Campo <strong>Evidência / Resultado Obtido</strong> preenchido na ficha.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Recusado</strong></td>
+            <td>Ação cancelada ou considerada inviável pelo comitê.</td>
+            <td>Campo <strong>Justificativa de Recusa</strong> preenchido na ficha.</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>3.2 Como Adicionar, Renomear ou Inativar Áreas (Setores)</h2>
+      <div class="callout callout-ambar">
+        <span class="callout-title">Semáforo de Prazos no "Meu Painel" e nos Cartões do Kanban</span>
+        Toda pessoa designada como responsável por uma ação acompanha suas pendências na tela <strong>Meu Painel</strong>, que classifica automaticamente cada prazo em 4 estados:
+        <span class="pill pill-verde">No prazo</span> (mais de 3 dias restantes),
+        <span class="pill pill-ambar">Vence hoje / Vence em até 3d</span> (atenção máxima na semana),
+        <span class="pill pill-vermelho">Xd atrasado</span> (prazo vencido) ou
+        <span class="pill">Sem prazo definido</span>.
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">2.5</span>
+        <span>Etapa 5 — Fechamento do Ciclo e Auditoria na Aba Melhoria Contínua</span>
+      </h2>
+
       <p>
-        As áreas cadastradas aparecem automaticamente no formulário de envio para os colaboradores escolherem o setor e organizam a fila de cada gestor. Apenas usuários com perfil <strong>Diretoria</strong> acessam o menu <strong>Administração &gt; Áreas</strong>:
+        Concluir a ação no Kanban não significa esquecer o assunto. Toda ação movida para <strong>Concluído</strong> passa a aparecer automaticamente na tela <strong>Melhoria Contínua</strong> com o status inicial <span class="pill pill-ambar">Aguardando verificação</span>.
       </p>
+      <p>
+        Passados alguns dias ou semanas da implantação, o <strong>Gestor da Área</strong> (que vê apenas as ações concluídas do seu setor) ou a <strong>Diretoria</strong> (que vê todas as áreas) clica em <strong>Verificar Eficácia</strong> e avalia na prática:
+      </p>
+      <ul>
+        <li><strong>Opção 1 — Eficaz (<span class="pill pill-verde">Eficaz</span>):</strong> O avaliador descreve a evidência prática observada no setor e salva. O ciclo PDCA daquela ação está oficialmente encerrado com sucesso.</li>
+        <li><strong>Opção 2 — Necessita ajuste (<span class="pill pill-vermelho">Necessita ajuste</span>):</strong> Se o problema voltou a acontecer ou a solução não funcionou como esperado, o avaliador registra o parecer técnico e clica no botão <strong>"Reabrir Ação no Kanban"</strong>. O sistema devolve automaticamente a ação para a coluna <strong>Em execução</strong> do Kanban para que o plano seja ajustado.</li>
+      </ul>
+    </section>
+
+    <!-- ========================================================================
+         PARTE 3 — MAPEAMENTO DE PROCESSOS (NOVA ABA ESSENCIAL)
+         ======================================================================== -->
+    <section class="part-break">
+      <div class="part-header-box">
+        <span class="part-badge">Parte 03 • Destaque Estratégico</span>
+        <div class="part-main-title">Mapeamento de Processos: Clareza, Simulação e Uso Diário</div>
+        <p class="part-subtitle">Como funciona a biblioteca viva de fluxos operacionais da empresa para eliminar falhas de passagem de bastão entre setores.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">3.1</span>
+        <span>Por que a aba Mapeamento de Processos é fundamental para a empresa</span>
+      </h2>
+
+      <p class="lead-paragraph">
+        Grande parte dos retrabalhos, atrasos e erros internos acontece por um motivo simples: <strong>falta de clareza sobre como cada processo funciona de ponta a ponta</strong> — o que um setor precisa entregar antes de passar o serviço para o próximo e o que quem recebe precisa conferir.
+      </p>
+      <p>
+        A aba <strong>Mapeamento de Processos</strong> (localizada no grupo <em>Operacional</em> do menu lateral, acessível a <strong>todos os usuários</strong>) resolve esse problema transformando o conhecimento que antes ficava apenas na cabeça das pessoas em <strong>fluxos visuais padronizados, salvos dentro do sistema</strong>.
+      </p>
+
+      <div class="grid-3">
+        <div class="box box-top-grafite">
+          <div class="box-title">1. Biblioteca Viva</div>
+          <p class="small-caption" style="margin:0;">
+            Diretores e gestores podem mapear e salvar <strong>qualquer processo da empresa</strong> (Fluxo da OS, Recebimento de Material, Pintura, Manutenção, Compras, Integração de Novos Funcionários, etc.).
+          </p>
+        </div>
+        <div class="box box-top-verde">
+          <div class="box-title">2. Simulação na Tela</div>
+          <p class="small-caption" style="margin:0;">
+            Qualquer colaborador pode abrir um fluxo, marcar item por item do checklist na tela para simular o andamento das etapas e aprender como o processo deve ser feito.
+          </p>
+        </div>
+        <div class="box box-top-ambar">
+          <div class="box-title">3. Impressão A4 Diária</div>
+          <p class="small-caption" style="margin:0;">
+            Com um clique em <strong>Imprimir Fluxo A4</strong>, o sistema gera uma folha limpa com caixas de conferência (<code>☐</code>) pronta para prancheta, bancada ou mural do setor.
+          </p>
+        </div>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">3.2</span>
+        <span>Anatomia de um Fluxo Mapeado (O que compõe cada etapa)</span>
+      </h2>
+
+      <p>
+        Cada fluxo salvo no sistema é composto por cartões sequenciais numerados. Veja abaixo o exemplo real do <strong>Fluxo Padrão de OS (Pedido à Entrega)</strong> que já vem configurado no sistema e entenda os 4 elementos de cada etapa:
+      </p>
+
+      <!-- DEMONSTRAÇÃO VISUAL DOS CARTÕES DE PROCESSO (FUNDO BRANCO) -->
+      <div class="process-demo-grid">
+        <div class="process-demo-card">
+          <div class="process-demo-head">
+            <span class="process-demo-num">1</span>
+            <span class="process-demo-title">Pedido</span>
+          </div>
+          <span class="process-demo-area">Área: Comercial / Vendas</span>
+          <span class="process-demo-label">Marco de Entrada</span>
+          <div class="process-demo-box">O cliente fez o pedido</div>
+          <span class="process-demo-label">O que conferir (Checklist)</span>
+          <ul class="process-demo-check">
+            <li>☐ Medida da peça</li>
+            <li>☐ Quantidade e Material</li>
+            <li>☐ Prazo desejado</li>
+            <li>☐ Contato do cliente</li>
+          </ul>
+          <span class="process-demo-label">Marco de Saída</span>
+          <div class="process-demo-box"><strong>Pedido completo registrado</strong><br />→ segue para 2. Orçamento</div>
+        </div>
+
+        <div class="process-demo-card">
+          <div class="process-demo-head">
+            <span class="process-demo-num">2</span>
+            <span class="process-demo-title">Orçamento e desenho</span>
+          </div>
+          <span class="process-demo-area">Área: Engenharia / Projetos</span>
+          <span class="process-demo-label">Marco de Entrada</span>
+          <div class="process-demo-box">Pedido completo</div>
+          <span class="process-demo-label">O que conferir (Checklist)</span>
+          <ul class="process-demo-check">
+            <li>☐ Desenho na revisão certa</li>
+            <li>☐ Orçamento aprovado</li>
+            <li>☐ Prazo confirmado</li>
+            <li>☐ OS aberta</li>
+          </ul>
+          <span class="process-demo-label">Marco de Saída</span>
+          <div class="process-demo-box"><strong>OS aberta c/ desenho</strong><br />→ segue para 3. Produção</div>
+        </div>
+
+        <div class="process-demo-card">
+          <div class="process-demo-head">
+            <span class="process-demo-num">3</span>
+            <span class="process-demo-title">Produção</span>
+          </div>
+          <span class="process-demo-area">Área: Produção</span>
+          <span class="process-demo-label">Marco de Entrada</span>
+          <div class="process-demo-box">OS com desenho e plano</div>
+          <span class="process-demo-label">O que conferir (Checklist)</span>
+          <ul class="process-demo-check">
+            <li>☐ Material separado</li>
+            <li>☐ Desenho com quem vai fazer</li>
+            <li>☐ Peça conferida c/ desenho</li>
+          </ul>
+          <span class="process-demo-label">Marco de Saída</span>
+          <div class="process-demo-box"><strong>Peça pronta e conferida</strong><br />→ segue para 4. Entrega</div>
+        </div>
+
+        <div class="process-demo-card">
+          <div class="process-demo-head">
+            <span class="process-demo-num">4</span>
+            <span class="process-demo-title">Entrega</span>
+          </div>
+          <span class="process-demo-area">Área: Expedição / Logística</span>
+          <span class="process-demo-label">Marco de Entrada</span>
+          <div class="process-demo-box">Peça pronta e conferida</div>
+          <span class="process-demo-label">O que conferir (Checklist)</span>
+          <ul class="process-demo-check">
+            <li>☐ Peça embalada</li>
+            <li>☐ Nota emitida</li>
+            <li>☐ Cliente avisado</li>
+            <li>☐ Passo a passo registrado</li>
+          </ul>
+          <span class="process-demo-label">Marco de Saída</span>
+          <div class="process-demo-box"><strong>Cliente recebeu</strong><br />→ fim do fluxo</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Área Responsável:</strong> Deixa explícito qual setor responde por aquela etapa (ou <em>"Não se aplica"</em> para etapas gerais).</li>
+        <li><strong>Marco de Entrada:</strong> O gatilho que autoriza o início da etapa (o que precisa ter chegado pronto da etapa anterior).</li>
+        <li><strong>O que conferir (Checklist):</strong> Os itens obrigatórios que o operador ou responsável deve checar antes de liberar o trabalho.</li>
+        <li><strong>Marco de Saída:</strong> A condição que comprova que a etapa terminou com qualidade e para qual etapa o serviço segue.</li>
+      </ul>
+
+      <h2 class="sec-title">
+        <span class="sec-num">3.3</span>
+        <span>Como qualquer usuário busca, simula e imprime um Fluxo no dia a dia</span>
+      </h2>
 
       <ol class="step-list">
         <li>
           <span class="step-badge">1</span>
-          <div>
-            <strong>Adicionar uma nova área:</strong> No topo da aba <em>Áreas</em>, digite o nome do setor no campo <em>"Cadastrar Nova Área"</em> (ex.: <em>Usinagem</em>, <em>Expedição</em>, <em>Engenharia</em>) e clique em <strong>Adicionar Área</strong>. Ela ficará disponível imediatamente em todo o sistema.
+          <div class="step-body">
+            <strong>Buscar e selecionar um processo na Biblioteca ("Fluxos Mapeados")</strong>
+            No topo da tela <em>Mapeamento de Processos</em>, use a barra de pesquisa para procurar pelo nome do processo, nome de uma etapa ou palavra-chave, ou filtre por <strong>Área envolvida</strong> e por tipo (<em>Todos</em>, <em>Fluxo Padrão</em> ou <em>Fluxos Personalizados</em>). Clique sobre o cartão do fluxo desejado para abri-lo.
           </div>
         </li>
         <li>
           <span class="step-badge">2</span>
-          <div>
-            <strong>Alterar o nome de uma área:</strong> Clique sobre a linha da área desejada para expandir os detalhes. Edite o campo <em>"Nome da Área"</em> e clique em <strong>Salvar Nome</strong>. O sistema atualiza o nome automaticamente nas ações e relatos vinculados.
+          <div class="step-body">
+            <strong>Usar o Simulador Interativo de Etapas</strong>
+            Com o fluxo aberto, clique sobre os itens de conferência (<code>☐</code>) dentro de cada etapa. A barra do <strong>Simulador Interativo</strong> calcula automaticamente o percentual concluído (ex.: <em>6/16 itens — 38%</em>), mostra qual é a <strong>Etapa atual</strong> que está sendo executada e avisa quando o <strong>Fluxo está 100% concluído</strong>. Para zerar as marcações, basta clicar em <strong>Reiniciar simulação</strong>.
           </div>
         </li>
         <li>
           <span class="step-badge">3</span>
-          <div>
-            <strong>Inativar ou reativar uma área:</strong> Dentro dos detalhes da área expandida, clique em <strong>Inativar Área</strong> caso um setor deixe de existir. Áreas inativas não aparecem para novos envios no formulário, mas preservam todo o histórico antigo.
+          <div class="step-body">
+            <strong>Imprimir o Fluxo em folha A4 para uso físico no setor</strong>
+            Clique no botão <strong>Imprimir Fluxo A4</strong> no canto superior direito do fluxo selecionado. O sistema esconde automaticamente os menus e gera uma página A4 com o cabeçalho da Metalúrgica GR, todas as etapas lado a lado e os quadradinhos vazios (<code>☐</code>) prontos para serem preenchidos a caneta na operação.
+          </div>
+        </li>
+        <li>
+          <span class="step-badge">4</span>
+          <div class="step-body">
+            <strong>Propor uma melhoria diretamente a partir do processo</strong>
+            Se durante a leitura ou execução de um fluxo o colaborador perceber que falta um item no checklist ou que uma etapa tem gargalo, basta clicar no botão <strong>"Propor Melhoria nesta Etapa"</strong> no rodapé da página para ser levado direto ao formulário de contribuição.
           </div>
         </li>
       </ol>
 
-      <h2>3.3 Como Adicionar Usuários e Alterar Níveis de Acesso</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">3.4</span>
+        <span>Como Diretores e Gestores criam e editam Fluxos de Processos</span>
+      </h2>
+
       <p>
-        Para cadastrar novos gestores, membros da diretoria ou colaboradores com acesso ao painel, acesse <strong>Administração &gt; Usuários e Permissões</strong>:
+        Usuários com perfil <strong>Diretoria</strong> ou <strong>Gestor</strong> possuem permissão completa de edição na aba <em>Mapeamento de Processos</em> para documentar novos processos ou evoluir os existentes:
+      </p>
+
+      <div class="grid-2">
+        <div class="box box-top-verde">
+          <div class="box-title">Criar um Novo Fluxo (Do Zero ou Modelo)</div>
+          <p class="small-caption" style="margin-bottom: 6px;">
+            Clique no botão verde <strong>+ Novo Fluxo de Processo</strong> no topo da biblioteca:
+          </p>
+          <ul class="small-caption" style="margin:0;">
+            <li>Informe o <strong>Título do Fluxo</strong> (ex.: <em>Recebimento e Inspeção de Chapas</em>), a <strong>Categoria / Área Principal</strong> e uma breve <strong>Descrição</strong>.</li>
+            <li>Escolha se quer <strong>Começar do zero</strong> ou <strong>Usar o Fluxo de OS como base</strong>.</li>
+            <li>Adicione quantas etapas quiser, defina a área responsável, o marco de entrada, os itens do checklist e o marco de saída, reordene com as setas (↑/↓) e clique em <strong>Salvar Fluxo</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="box box-top-grafite">
+          <div class="box-title">Duplicar, Editar Etapas ou Restaurar</div>
+          <p class="small-caption" style="margin-bottom: 6px;">
+            Para evoluir um processo que já está salvo no sistema:
+          </p>
+          <ul class="small-caption" style="margin:0;">
+            <li><strong>Inserir ou editar etapa:</strong> Clique no botão <code>+</code> no topo de qualquer etapa (para inserir uma etapa logo depois dela), em <strong>Adicionar etapa neste fluxo</strong> ou em <strong>Editar</strong> no rodapé do cartão.</li>
+            <li><strong>Status de Validação:</strong> Marque cada etapa como <em>Validado</em> ou <em>Versão inicial · a validar</em>.</li>
+            <li><strong>Duplicar fluxo:</strong> Clique no ícone de copiar no cartão do fluxo para criar uma variação rápida sem alterar o original.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         PARTE 4 — NÍVEIS DE USUÁRIO, ÁREAS E ADMINISTRAÇÃO
+         ======================================================================== -->
+    <section class="part-break">
+      <div class="part-header-box">
+        <span class="part-badge">Parte 04</span>
+        <div class="part-main-title">Níveis de Usuário, Gestão de Áreas e Administração</div>
+        <p class="part-subtitle">O que cada perfil de usuário enxerga e pode fazer, como cadastrar ou alterar setores e como gerenciar acessos.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">4.1</span>
+        <span>Matriz de Níveis de Usuário e Permissões</span>
+      </h2>
+
+      <p>
+        O sistema adapta automaticamente os menus e o que aparece na tela de acordo com o nível de acesso de cada pessoa:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Funcionalidade / Tela</th>
+            <th style="width: 24%;">Colaborador / Operação</th>
+            <th style="width: 26%;">Gestor de Área</th>
+            <th style="width: 26%;">Diretoria / Administrador</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Enviar contribuição (QR Code <code>/enviar</code> ou <code>Nova Contribuição</code>)</strong></td>
+            <td><span class="pill pill-verde">Liberado</span> (com ou sem login)</td>
+            <td><span class="pill pill-verde">Liberado</span></td>
+            <td><span class="pill pill-verde">Liberado</span></td>
+          </tr>
+          <tr>
+            <td><strong>Consultar Protocolo (<code>/consultar</code>)</strong></td>
+            <td><span class="pill pill-verde">Liberado</span> (público)</td>
+            <td><span class="pill pill-verde">Liberado</span></td>
+            <td><span class="pill pill-verde">Liberado</span></td>
+          </tr>
+          <tr>
+            <td><strong>Meu Painel e Como Funciona</strong></td>
+            <td>Vê os próprios envios e ações em que é responsável</td>
+            <td>Vê os próprios envios e ações em que é responsável</td>
+            <td>Vê os próprios envios e ações em que é responsável</td>
+          </tr>
+          <tr>
+            <td><strong>Mapeamento de Processos</strong></td>
+            <td><strong>Visualiza todos os fluxos</strong>, busca, simula etapas e imprime em A4</td>
+            <td><strong>Cria novos fluxos</strong>, edita etapas, duplica, simula e imprime</td>
+            <td><strong>Controle total</strong>: cria, edita, duplica, exclui, simula e imprime</td>
+          </tr>
+          <tr>
+            <td><strong>Relatos (Triagem)</strong></td>
+            <td>Sem acesso</td>
+            <td><strong>Restrito à sua área:</strong> vê e tria apenas relatos enviados ao seu setor</td>
+            <td><strong>Visão Global:</strong> vê e tria relatos de todas as áreas da empresa</td>
+          </tr>
+          <tr>
+            <td><strong>Kanban (Planos de Ação)</strong></td>
+            <td>Sem acesso (acompanha suas tarefas pelo <em>Meu Painel</em>)</td>
+            <td><strong>Sua área ou onde é responsável:</strong> gerencia cartões (sem criar/excluir colunas)</td>
+            <td><strong>Visão Global:</strong> vê todas as áreas e pode criar/editar colunas do Kanban</td>
+          </tr>
+          <tr>
+            <td><strong>Melhoria Contínua (Auditoria)</strong></td>
+            <td>Sem acesso</td>
+            <td><strong>Restrito à sua área:</strong> audita ações concluídas do seu próprio setor</td>
+            <td><strong>Visão Global:</strong> audita ações concluídas de todos os setores</td>
+          </tr>
+          <tr>
+            <td><strong>Painel Executivo e Premiações</strong></td>
+            <td>Sem acesso</td>
+            <td>Oculto no menu lateral</td>
+            <td><strong>Acesso Total:</strong> indicadores globais e edição das regras de pontuação</td>
+          </tr>
+          <tr>
+            <td><strong>Administração (Áreas e Usuários)</strong></td>
+            <td>Sem acesso</td>
+            <td>Bloqueado (exclusivo Diretoria)</td>
+            <td><strong>Acesso Total:</strong> cria/edita áreas, cadastra usuários e altera perfis</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="sec-title">
+        <span class="sec-num">4.2</span>
+        <span>Como Adicionar, Renomear ou Inativar Áreas (Setores)</span>
+      </h2>
+
+      <p>
+        As áreas cadastradas alimentam automaticamente o formulário de envio (para o colaborador escolher para qual setor vai a proposta), o filtro do Kanban e a lista de setores do Mapeamento de Processos. Para gerenciar, acesse <strong>Administração &gt; Áreas</strong> (com perfil Diretoria):
       </p>
 
       <ol class="step-list">
         <li>
           <span class="step-badge">1</span>
-          <div>
-            <strong>Cadastrar um novo usuário:</strong> Clique no botão <strong>+ Novo Usuário</strong> no canto superior direito da lista. Preencha <em>Nome Completo</em>, <em>E-mail</em>, <em>Senha inicial</em> (mínimo de 6 caracteres), escolha o <em>Nível de Acesso</em> (Colaborador, Gestor ou Diretoria) e selecione a <em>Área Vinculada</em>. Clique em <strong>Criar Usuário</strong>.
+          <div class="step-body">
+            <strong>Cadastrar um novo setor na empresa</strong>
+            No quadro superior <em>"Cadastrar Nova Área"</em>, digite o nome do departamento (ex.: <em>Corte e Dobra</em>, <em>Solda</em>, <em>Qualidade</em>) e clique em <strong>Adicionar Área</strong>. O setor entra no ar na mesma hora.
           </div>
         </li>
         <li>
           <span class="step-badge">2</span>
-          <div>
-            <strong>Alterar o nível de acesso ou trocar um gestor de área:</strong> Na tabela de usuários, localize a pessoa pela barra de busca. Na própria linha dela, mude o seletor de <strong>Nível de Acesso</strong> (por exemplo, de <em>Colaborador</em> para <em>Gestor</em>) e escolha a <strong>Área Vinculada</strong>. Em seguida, clique no botão <strong>Salvar</strong> ao final da linha.
+          <div class="step-body">
+            <strong>Alterar o nome de uma área existente</strong>
+            Na lista de áreas cadastradas, clique sobre a barra do setor desejado para abrir a sanfona de detalhes. Altere o texto no campo <em>"Nome da Área"</em> e clique em <strong>Salvar Nome</strong>. O sistema atualiza o nome em todo o sistema sem perder nenhum histórico.
           </div>
         </li>
         <li>
           <span class="step-badge">3</span>
-          <div>
-            <strong>Como o próprio usuário altera seu nome ou senha:</strong> Qualquer usuário logado pode clicar no seu nome no canto superior direito do cabeçalho do sistema para abrir a gaveta de perfil, onde pode editar seu nome de exibição ou definir uma nova senha pessoal.
+          <div class="step-body">
+            <strong>Inativar ou reativar um setor</strong>
+            Dentro da sanfona da área, clique em <strong>Inativar Área</strong> se aquele departamento foi extinto ou unificado. Áreas inativas deixam de aparecer para novas submissões, mas mantêm preservados todos os relatos e ações antigos para consulta.
+          </div>
+        </li>
+      </ol>
+
+      <h2 class="sec-title">
+        <span class="sec-num">4.3</span>
+        <span>Como Cadastrar Novos Usuários e Alterar Níveis de Acesso</span>
+      </h2>
+
+      <p>
+        Ainda dentro de <strong>Administração</strong>, clique na aba <strong>Usuários e Permissões</strong> no canto superior direito:
+      </p>
+
+      <ol class="step-list">
+        <li>
+          <span class="step-badge">1</span>
+          <div class="step-body">
+            <strong>Adicionar um novo usuário ao sistema</strong>
+            Clique no botão <strong>+ Novo Usuário</strong>. Preencha o <em>Nome Completo</em>, o <em>E-mail corporativo</em>, defina uma <em>Senha inicial</em> (mínimo de 6 caracteres), selecione o <strong>Nível de Acesso</strong> (<em>Colaborador</em>, <em>Gestor</em> ou <em>Diretoria</em>) e escolha a <strong>Área Vinculada</strong> (obrigatória para Gestores). Clique em <strong>Criar Usuário</strong>.
+          </div>
+        </li>
+        <li>
+          <span class="step-badge">2</span>
+          <div class="step-body">
+            <strong>Promover um colaborador a Gestor/Diretoria ou mudar seu setor</strong>
+            Use a barra de busca para localizar a pessoa na tabela. Na própria linha do usuário, altere a caixinha <strong>Nível de Acesso</strong> ou a <strong>Área Vinculada</strong> e clique no botão <strong>Salvar</strong> no canto direito da linha. A permissão muda imediatamente.
+          </div>
+        </li>
+        <li>
+          <span class="step-badge">3</span>
+          <div class="step-body">
+            <strong>Alteração de nome ou senha pelo próprio usuário</strong>
+            Qualquer pessoa logada pode clicar no próprio nome (canto superior direito do topo escuro do sistema) para abrir o painel lateral do seu perfil, onde pode corrigir seu nome de exibição ou clicar em <strong>Alterar Senha</strong>.
           </div>
         </li>
       </ol>
     </section>
 
     <!-- ========================================================================
-         PARTE 4 — REGRAS DE PONTUAÇÃO E MODELO DE PREMIAÇÃO
+         PARTE 5 — REGRAS DE PONTUAÇÃO E MODELO DE PREMIAÇÃO
          ======================================================================== -->
     <section class="part-break">
-      <div class="part-banner">
-        <div>
-          <span class="part-label">Parte 4</span>
-          <div class="part-title">Regras de Pontuação, Ranking e Modelo de Premiação</div>
-        </div>
+      <div class="part-header-box">
+        <span class="part-badge">Parte 05</span>
+        <div class="part-main-title">Regras de Pontuação, Ranking e Modelo de Premiação</div>
+        <p class="part-subtitle">Como funciona o cálculo automático de pontos, o ranking de engajamento e os critérios oficiais de reconhecimento da empresa.</p>
       </div>
 
-      <h2>4.1 Como Funciona a Pontuação no Sistema (Tela Premiações)</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">5.1</span>
+        <span>Como Funciona a Pontuação Automática no Sistema</span>
+      </h2>
+
       <p>
-        O módulo <strong>Premiações</strong> contabiliza automaticamente o engajamento dos colaboradores em tempo real, valorizando tanto quem propõe ideias quanto as contribuições que geram soluções práticas concluídas:
+        Na tela <strong>Premiações</strong>, o sistema consolida em tempo real a participação de todos os colaboradores que optaram por <strong>se identificar</strong> no momento do envio (marcando <em>"Sim, quero me identificar"</em> na Etapa 3 do formulário). A pontuação combina o estímulo à sugestão de ideias com o foco principal em <strong>soluções efetivamente concluídas</strong>:
       </p>
 
       <div class="grid-2">
         <div class="box box-top-grafite">
           <div class="box-title">
-            <span>Pontuação por Ideia Enviada</span>
+            <span>1. Pontos por Ideia de Inovação Enviada</span>
             <span class="pill">+2 pontos (padrão)</span>
           </div>
-          <p style="margin:0;">
-            Cada <strong>Ideia de Inovação</strong> enviada de forma identificada soma pontos de participação para incentivar a criatividade e sugestões de melhoria.
+          <p class="small-caption" style="margin:0;">
+            Creditados a cada <strong>Ideia de Inovação</strong> registrada de forma identificada. Reconhece a iniciativa de pensar em novos métodos, ferramentas ou melhorias para a empresa.
           </p>
         </div>
 
         <div class="box box-top-verde">
           <div class="box-title">
-            <span>Pontuação por Ação Solucionada</span>
+            <span>2. Pontos por Contribuição Solucionada</span>
             <span class="pill pill-verde">+10 pontos (padrão)</span>
           </div>
-          <p style="margin:0;">
-            Quando a ação ligada à contribuição do colaborador é levada até a coluna <strong>Concluído</strong> com resultado e evidência comprovados, ele recebe a pontuação principal de solução.
+          <p class="small-caption" style="margin:0;">
+            Creditados quando a ação vinculada à proposta de melhoria ou ideia do colaborador chega à etapa <strong>Concluído</strong> no Kanban com resultado e evidência comprovados.
           </p>
         </div>
       </div>
 
+      <h3 class="sub-title">Regras de Operação da Tela Premiações</h3>
       <ul>
-        <li><strong>Envio Identificado vs. Anônimo:</strong> Para acumular pontos no ranking individual, o colaborador deve marcar <em>"Sim, quero me identificar"</em> na Etapa 3 do envio. Relatos anônimos são resolvidos normalmente, mas recebem apenas reconhecimento coletivo para o setor.</li>
-        <li><strong>Como alterar os valores de pontos:</strong> Na tela <em>Premiações</em>, a Diretoria pode clicar no botão <strong>Regras</strong> no topo direito e ajustar quantos pontos vale cada ideia enviada e cada solução concluída.</li>
-        <li><strong>Filtros de Período do Ranking:</strong> O ranking pode ser consultado no acumulado <strong>Geral</strong>, por <strong>Mês específico</strong> (para destaques mensais) ou por <strong>Ano</strong> (para a premiação anual).</li>
-        <li><strong>Histórico de Ações Concluídas:</strong> Logo abaixo do ranking, o sistema lista todas as ações finalizadas mostrando os <strong>Autores da Contribuição</strong> (quem trouxe o problema ou ideia) e o <strong>Responsável pela Execução</strong> (quem implementou a solução).</li>
+        <li><strong>Como alterar o peso dos pontos:</strong> A Diretoria pode clicar no botão <strong>Regras</strong> no canto superior direito da tela <em>Premiações</em> e definir novos valores para envio de ideias e para ações solucionadas.</li>
+        <li><strong>Como filtrar o Ranking por período:</strong> Na barra do Ranking, alterne entre <strong>Geral</strong> (acumulado histórico), <strong>Mensal</strong> (escolhendo o mês/ano desejado para reconhecer o destaque do mês) ou <strong>Anual</strong> (escolhendo o ano para o evento anual).</li>
+        <li><strong>Critério de desempate automático no Ranking:</strong> Se dois colaboradores tiverem a mesma pontuação total, fica à frente quem tiver mais <strong>contribuições solucionadas</strong>; persistindo o empate, quem tiver mais <strong>ideias enviadas</strong>.</li>
+        <li><strong>Histórico de Ações Concluídas (Quem sugeriu + Quem executou):</strong> Logo abaixo do ranking, a tabela de histórico lista cada ação concluída mostrando lado a lado os <strong>Autores da Contribuição</strong> e o <strong>Responsável pela Execução</strong>, garantindo que o comitê reconheça tanto quem apontou quanto a equipe que colocou a mão na massa.</li>
       </ul>
 
-      <h2>4.2 Modelo de Reconhecimento e Critérios do Comitê</h2>
-      <p>
-        Além do placar de pontos no sistema, o programa reconhece os dois lados de cada conquista — <strong>quem identificou a oportunidade</strong> e <strong>a equipe que executou a solução</strong>:
-      </p>
+      <h2 class="sec-title">
+        <span class="sec-num">5.2</span>
+        <span>Modelo de Premiação e Critérios de Avaliação do Comitê</span>
+      </h2>
 
       <table>
         <thead>
           <tr>
-            <th style="width: 22%;">Tipo de Reconhecimento</th>
-            <th style="width: 20%;">Quando acontece</th>
-            <th>Como funciona na prática</th>
+            <th style="width: 22%;">Modalidade</th>
+            <th style="width: 20%;">Periodicidade</th>
+            <th>Como acontece o reconhecimento</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Agradecimento e Protocolo</strong></td>
-            <td>Em todo envio</td>
-            <td>Confirmação imediata na tela com número de protocolo e transparência total do status em <code>/consultar</code>.</td>
+            <td><strong>1. Agradecimento Imediato</strong></td>
+            <td>A cada envio</td>
+            <td>Protocolo gerado na hora e transparência total para o colaborador consultar o status em <code>/consultar</code>.</td>
           </tr>
           <tr>
-            <td><strong>2. Destaque no Comunicado</strong></td>
+            <td><strong>2. Destaque no Mural</strong></td>
             <td>Após cada reunião do comitê</td>
-            <td>Divulgação no mural da fábrica e grupos de líderes citando as ações concluídas no período, quem sugeriu e a equipe que resolveu.</td>
+            <td>O comunicado afixado nos murais cita nominalmente quem trouxe a proposta (se identificado) e a equipe do setor que executou cada ação concluída.</td>
           </tr>
           <tr>
             <td><strong>3. Prêmio do Trimestre</strong></td>
-            <td>Revisão trimestral</td>
-            <td>Escolha de 1 a 3 ações concluídas de maior impacto prático no trimestre, premiando quem trouxe a proposta e quem executou.</td>
+            <td>Revisão Trimestral</td>
+            <td>A Diretoria e o comitê avaliam as ações concluídas no trimestre (com eficácia verificada) e escolhem de <strong>1 a 3 ações de maior impacto</strong>, premiando quem sugeriu e a equipe que executou.</td>
           </tr>
           <tr>
             <td><strong>4. Prêmio do Ano</strong></td>
-            <td>Evento anual</td>
-            <td>Reconhecimento da ação de maior impacto do ano, dos primeiros colocados no Ranking Anual e do setor mais engajado.</td>
+            <td>Evento Anual</td>
+            <td>Reconhecimento da ação de maior resultado do ano, dos líderes do Ranking Anual de pontos e do setor mais engajado da fábrica.</td>
           </tr>
         </tbody>
       </table>
 
-      <h3>Critérios Objetivos para Escolha das Melhores Ações Concluídas</h3>
+      <h3 class="sub-title">Régua de Critérios para Escolha das Melhores Ações do Trimestre/Ano</h3>
       <table>
         <thead>
           <tr>
-            <th style="width: 28%;">Critério</th>
-            <th>Como avaliar na revisão trimestral / anual</th>
+            <th style="width: 28%;">Critério de Avaliação</th>
+            <th>Como o Comitê mede na revisão</th>
             <th style="width: 14%;">Peso</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Ganho de tempo ou redução de custo</strong></td>
-            <td>Horas economizadas por mês, redução de desperdício de matéria-prima ou economia financeira direta.</td>
+            <td>Horas economizadas por mês, redução de refugo/desperdício de matéria-prima ou ganho direto de produtividade.</td>
             <td><strong>40%</strong></td>
           </tr>
           <tr>
             <td><strong>Segurança e qualidade</strong></td>
-            <td>Eliminação de risco de acidente, redução de retrabalho interno ou queda em reclamações de clientes.</td>
+            <td>Eliminação de risco de acidente de trabalho, redução de retrabalho interno ou queda em reclamações de clientes.</td>
             <td><strong>25%</strong></td>
           </tr>
           <tr>
-            <td><strong>Alcance no processo</strong></td>
-            <td>Quantidade de setores, máquinas ou pessoas beneficiadas pela melhoria implantada.</td>
+            <td><strong>Alcance do benefício</strong></td>
+            <td>Quantidade de setores, máquinas ou operadores beneficiados pela solução implantada.</td>
             <td><strong>20%</strong></td>
           </tr>
           <tr>
             <td><strong>Originalidade e simplicidade</strong></td>
-            <td>Solução criativa e prática, especialmente aquelas resolvidas com baixo custo.</td>
+            <td>Criatividade da solução e capacidade de resolver o problema com recursos simples e baixo custo.</td>
             <td><strong>15%</strong></td>
           </tr>
         </tbody>
       </table>
 
       <div class="callout">
-        <strong>Atenção Trabalhista (CLT, art. 457, §§ 2º e 4º):</strong> Prêmios concedidos por liberalidade em razão de desempenho ou contribuição superior ao ordinário devem ser avaliados caso a caso pelo comitê e registrados em ata, sem caráter de pagamento fixo ou automático na folha.
+        <span class="callout-title">Cuidado Jurídico e Trabalhista (CLT, art. 457, §§ 2º e 4º)</span>
+        Pela legislação trabalhista, prêmios não integram o salário quando concedidos por liberalidade em razão de desempenho ou contribuição superior ao esperado. Por isso, toda premiação trimestral ou anual deve ser deliberada caso a caso pelo comitê com base nos critérios acima e <strong>registrada em ata</strong>, evitando pagamentos automáticos fixos em folha.
       </div>
     </section>
 
     <!-- ========================================================================
-         PARTE 5 — DADOS NO PAINEL E COMO USAR AS INFORMAÇÕES
+         PARTE 6 — DADOS NO PAINEL E COMO USAR AS INFORMAÇÕES
          ======================================================================== -->
     <section class="part-break">
-      <div class="part-banner">
-        <div>
-          <span class="part-label">Parte 5</span>
-          <div class="part-title">Dados no Painel Executivo e Como Usar as Informações</div>
-        </div>
+      <div class="part-header-box">
+        <span class="part-badge">Parte 06</span>
+        <div class="part-main-title">Dados no Painel Executivo e Como Usar as Informações</div>
+        <p class="part-subtitle">Como ler cada número e gráfico do Painel para tomar decisões gerenciais e como conduzir a rotina semanal e a reunião do comitê.</p>
       </div>
 
-      <h2>5.1 Como Ler e Usar os Indicadores da Tela Painel</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">6.1</span>
+        <span>Guia de Leitura e Tomada de Decisão no Painel Executivo</span>
+      </h2>
+
       <p>
-        A tela <strong>Painel</strong> consolida todos os dados em tempo real e permite filtrar por <strong>Programa</strong> (Todos, Melhorias ou Inovação), por <strong>Área</strong>, por <strong>Faixa de Prioridade GUT</strong> e por <strong>Período</strong> (últimos 7, 15, 30, 90 dias ou histórico completo). Veja o que cada indicador mostra e qual decisão tomar a partir dele:
+        A tela <strong>Painel</strong> foi construída para que a Diretoria e o comitê enxerguem em segundos onde o programa está avançando e onde existem travas. No topo da tela é possível combinar 4 filtros: <strong>Programa</strong> (Todos, Melhorias ou Inovação), <strong>Área</strong>, <strong>Prioridade GUT</strong> e <strong>Período</strong> (7, 15, 30, 90 dias ou Todo o período).
+      </p>
+      <p>
+        Veja abaixo o que significa cada informação do Painel e <strong>o que fazer na prática</strong> quando analisar cada dado:
       </p>
 
       <table>
         <thead>
           <tr>
-            <th style="width: 24%;">Indicador / Bloco no Painel</th>
-            <th style="width: 34%;">O que este dado mostra</th>
-            <th>Como usar essa informação na gestão</th>
+            <th style="width: 23%;">Dado / Gráfico no Painel</th>
+            <th style="width: 34%;">O que exatamente ele mede</th>
+            <th>Como usar essa informação para agir</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>1. Relatos recebidos</strong></td>
-            <td>Total de propostas de melhoria e ideias enviadas no período filtrado.</td>
-            <td>Mede se o chão de fábrica está participando. Se uma área tiver poucos envios, o gestor ou diretor visita o setor no DDS para incentivar e ouvir a equipe.</td>
+            <td>Quantidade total de propostas de melhoria e ideias enviadas no período selecionado.</td>
+            <td><strong>Termômetro de participação:</strong> Se uma área específica quase não envia relatos, um diretor ou o dono do processo participa do DDS daquele setor, mostra uma melhoria já concluída e incentiva o uso do QR Code.</td>
           </tr>
           <tr>
             <td><strong>2. Sem ação</strong></td>
-            <td>Quantos relatos chegaram e ainda estão parados aguardando triagem na tela <em>Relatos</em>.</td>
-            <td><strong>Meta: zero relatos com mais de 7 dias sem ação.</strong> Se este número subir, cobrar a triagem imediata do gestor da área correspondente.</td>
+            <td>Quantos relatos chegaram e ainda estão parados na primeira coluna da tela <em>Relatos</em> esperando análise.</td>
+            <td><strong>Termômetro de velocidade da triagem:</strong> Se este número for maior que zero por mais de 7 dias, cobrar imediatamente o gestor da área destino para triar sua fila antes da reunião.</td>
           </tr>
           <tr>
             <td><strong>3. Em execução</strong></td>
-            <td>Total de ações abertas caminhando nas colunas do <em>Kanban</em>.</td>
-            <td>Permite equilibrar a carga de trabalho entre os setores para não aprovar mais ações do que a área consegue executar ao mesmo tempo.</td>
+            <td>Total de ações abertas caminhando nas colunas do quadro <em>Kanban</em>.</td>
+            <td><strong>Controle de capacidade:</strong> Evita sobrecarregar um único setor com dezenas de ações simultâneas. Se uma área tem muitas ações abertas, conclua as atuais antes de aprovar novas de baixa prioridade.</td>
           </tr>
           <tr>
             <td><strong>4. Concluídas e Taxa de Conclusão (%)</strong></td>
-            <td>Quantidade de ações finalizadas e percentual de resolução frente ao total de ações criadas.</td>
-            <td>Mostra a capacidade real de entrega. Áreas com baixa taxa de conclusão precisam de apoio para destravar pendências técnicas ou de orçamento.</td>
+            <td>Total de ações finalizadas e a porcentagem de entrega frente ao total de ações abertas na área.</td>
+            <td><strong>Termômetro de entrega real:</strong> Identifica quais setores transformam planejamento em resultado e quais precisam de apoio técnico, orçamento ou cobrança de rotina.</td>
           </tr>
           <tr>
-            <td><strong>5. Tempo médio e Prazos vencidos</strong></td>
-            <td>Quantos dias, em média, as ações levam para serem concluídas e quantas ações estão com prazo estourado hoje.</td>
-            <td><strong>Prazos vencidos são o primeiro item da reunião do comitê.</strong> Ação atrasada precisa ter motivo explicado e novo prazo registrado na hora.</td>
+            <td><strong>5. Tempo médio (dias) e Prazos vencidos</strong></td>
+            <td>Quantos dias, em média, uma ação leva desde a criação até a conclusão, e quantas ações estão com prazo estourado hoje.</td>
+            <td><strong>Alerta vermelho de governança:</strong> O badge de <em>vencidos</em> mostra exatamente quantas ações atrasaram. Ações com prazo vencido são obrigatoriamente o primeiro assunto cobrado na reunião do comitê.</td>
           </tr>
           <tr>
-            <td><strong>6. Evolução Mensal (6m / 12m) e Principais Assuntos</strong></td>
-            <td>Gráfico comparando mês a mês o que chega vs. o que é resolvido, e o ranking dos temas mais relatados.</td>
-            <td>Se o mesmo assunto (ex.: <em>"Comunicação entre setores"</em> ou <em>"Equipamentos"</em>) lidera os relatos por vários meses, a diretoria define uma campanha ou projeto estruturado para a causa raiz.</td>
+            <td><strong>6. Gráfico de Evolução Mensal (6m / 12m)</strong></td>
+            <td>Compara mês a mês a barra de relatos recebidos com a barra de ações concluídas.</td>
+            <td>Permite ver a tendência do trimestre: se os recebidos sobem e as conclusões caem, a fila está represando e o comitê precisa focar em destravar entregas.</td>
+          </tr>
+          <tr>
+            <td><strong>7. Principais Assuntos e Distribuição por Área</strong></td>
+            <td>Mostra quais temas (ex.: <em>Equipamentos</em>, <em>Comunicação</em>, <em>Processos</em>) e quais setores concentram mais apontamentos.</td>
+            <td><strong>Direcionamento estratégico:</strong> Quando um mesmo assunto lidera os apontamentos por vários meses, a Diretoria pode lançar um projeto estruturado ou atualizar o <em>Mapeamento de Processos</em> daquela área.</td>
+          </tr>
+          <tr>
+            <td><strong>8. Tabela de Prioridades GUT</strong></td>
+            <td>Lista as ações do Kanban ordenadas da maior nota GUT para a menor, com status e prazo.</td>
+            <td>Funciona como pauta pronta para a reunião: garante que nenhuma ação Crítica (64 a 125 pts) fique esquecida ou sem prazo.</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>5.2 Rotina Semanal e Rito da Reunião do Comitê (60 minutos)</h2>
-      <p>
-        Para que os dados do sistema virem resultado real, a empresa segue uma rotina simples e previsível. Durante a reunião do comitê, <strong>o sistema Inova GR fica projetado na tela</strong> e todas as decisões são registradas movendo os cartões na hora:
-      </p>
+      <h2 class="sec-title">
+        <span class="sec-num">6.2</span>
+        <span>Calendário de Ritos e Condução da Reunião do Comitê (60 minutos)</span>
+      </h2>
 
+      <div class="grid-3">
+        <div class="box box-top-grafite">
+          <div class="box-title">Toda Segunda-Feira (30 min)</div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Triagem Semanal:</strong> O dono do processo e os gestores abrem a tela <em>Relatos</em> para zerar a coluna <em>Sem ação</em>, agrupando relatos repetidos e criando as ações novas no Kanban.
+          </p>
+        </div>
+        <div class="box box-top-verde">
+          <div class="box-title">Quinzenal / Mensal (60 min)</div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Reunião do Comitê:</strong> Com o sistema projetado na tela, o patrocinador, o dono do processo e os gestores cobram prazos, conferem entregas, aprovam ações novas e validam fluxos de processos.
+          </p>
+        </div>
+        <div class="box box-top-ambar">
+          <div class="box-title">Trimestral (90 min)</div>
+          <p class="small-caption" style="margin:0;">
+            <strong>Revisão e Premiação:</strong> A Diretoria analisa a evolução do trimestre no <em>Painel</em>, audita a eficácia em <em>Melhoria Contínua</em> e escolhe de 1 a 3 ações concluídas para premiação.
+          </p>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Roteiro Prático de 60 Minutos da Reunião do Comitê (Projetando o Sistema)</h3>
       <table>
         <thead>
           <tr>
-            <th style="width: 20%;">Etapa da Reunião</th>
-            <th style="width: 12%;">Tempo</th>
-            <th style="width: 22%;">Tela Projetada</th>
-            <th>O que fazer na prática</th>
+            <th style="width: 20%;">Bloco</th>
+            <th style="width: 11%;">Duração</th>
+            <th style="width: 23%;">Tela Projetada</th>
+            <th>Como conduzir de forma direta</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Leitura dos Números</strong></td>
+            <td><strong>1. Abertura de Indicadores</strong></td>
             <td>5 min</td>
             <td><strong>Painel</strong></td>
-            <td>Conferir relatos recebidos, relatos sem ação, ações concluídas e total de prazos vencidos em relação à reunião anterior.</td>
+            <td>Apresentar rapidamente relatos recebidos, sem ação, em execução, concluídas e prazos vencidos.</td>
           </tr>
           <tr>
-            <td><strong>2. Cobrança de Execução e Prazos</strong></td>
+            <td><strong>2. Ações em Andamento e Atrasos</strong></td>
             <td>15 min</td>
-            <td><strong>Kanban</strong><br />(Aprovado e Em execução)</td>
-            <td>Começar pelas ações com <strong>prazo vencido</strong>. O responsável diz de forma objetiva o que já foi feito, o que falta e confirma ou reprograma a data.</td>
+            <td><strong>Kanban</strong><br />(<em>Aprovado</em> e <em>Em execução</em>)</td>
+            <td>Começar pelos <strong>prazos vencidos</strong>. Cada responsável tem até 2 minutos para informar o que foi feito, o que falta e se cumprirá o prazo.</td>
           </tr>
           <tr>
-            <td><strong>3. Conferência de Entregas</strong></td>
+            <td><strong>3. Conferência e Auditoria</strong></td>
+            <td>15 min</td>
+            <td><strong>Kanban</strong> (<em>Em verificação</em>) e <strong>Melhoria Contínua</strong></td>
+            <td>Conferir a evidência das ações prontas para movê-las a <em>Concluído</em> e auditar na aba <em>Melhoria Contínua</em> se as ações implantadas continuam eficazes.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Aprovação de Ações Novas</strong></td>
+            <td>15 min</td>
+            <td><strong>Kanban</strong> (<em>Em análise</em>)</td>
+            <td>Avaliar as novas ações (da maior nota GUT / Impacto×Esforço para a menor): aprovar definindo responsável e prazo, ou recusar com justificativa.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Processos e Fechamento</strong></td>
             <td>10 min</td>
-            <td><strong>Kanban</strong> (Em verificação) e <strong>Melhoria Contínua</strong></td>
-            <td>Conferir a evidência das ações finalizadas para movê-las a <em>Concluído</em> e avaliar a eficácia das ações já implantadas há mais tempo.</td>
-          </tr>
-          <tr>
-            <td><strong>4. Decisão sobre Ações Novas</strong></td>
-            <td>20 min</td>
-            <td><strong>Kanban</strong><br />(Em análise)</td>
-            <td>Avaliar as novas ações criadas na semana (ordenadas pela maior nota GUT ou Impacto × Esforço): aprovar definindo responsável e prazo, ou recusar com justificativa.</td>
-          </tr>
-          <tr>
-            <td><strong>5. Fechamento e Comunicado</strong></td>
-            <td>10 min</td>
-            <td><strong>Premiações</strong> / Resumo</td>
-            <td>Revisar os destaques de ações concluídas na semana que irão para o comunicado no mural da fábrica e confirmar a data da próxima reunião.</td>
+            <td><strong>Mapeamento de Processos</strong> e <strong>Premiações</strong></td>
+            <td>Se alguma ação concluída mudou a rotina de trabalho, atualizar o checklist na aba <em>Mapeamento de Processos</em> e definir os destaques do comunicado do mural.</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>5.3 Modelo Rápido de Comunicado para o Mural da Fábrica</h2>
+      <h2 class="sec-title">
+        <span class="sec-num">6.3</span>
+        <span>Modelo Oficial de Comunicado para o Mural da Fábrica</span>
+      </h2>
+
       <div class="box box-top-verde">
         <div class="box-title">
-          <span>Comunicado aos Colaboradores — Resultado da Semana / Quinzena</span>
-          <span class="pill pill-verde">Mural &amp; Grupos de Líderes</span>
+          <span>Modelo de Devolutiva Coletiva (Publicar em até 2 dias após a reunião)</span>
+          <span class="pill pill-verde">Mural &amp; WhatsApp de Líderes</span>
         </div>
-        <p style="margin-bottom: 6px;"><strong>Programa Inova GR — Atualização de [Data]</strong></p>
-        <p style="margin-bottom: 6px;">• <strong>Ouvimos vocês:</strong> Recebemos <strong>[X]</strong> novas contribuições desde a última reunião.</p>
-        <p style="margin-bottom: 6px;">• <strong>Em andamento:</strong> Aprovamos as ações <strong>[citar 1 a 3 ações principais]</strong>, sob responsabilidade de <strong>[Nome/Setor]</strong>, com prazo para <strong>[Data]</strong>.</p>
-        <p style="margin-bottom: 6px;">• <strong>Resolvemos na prática:</strong> Concluímos a ação <strong>[Código e Nome da Ação]</strong> — <em>[descrever em 1 frase o resultado obtido]</em>. Agradecemos a <strong>[Nome do autor, se identificado]</strong> pela sugestão e à equipe de <strong>[Setor]</strong> pela execução!</p>
-        <p style="margin-bottom: 0;">• <strong>Viu algo que pode melhorar ou tem uma ideia nova?</strong> Aponte a câmera do celular para o QR Code deste mural ou consulte seu protocolo em <code>/consultar</code>.</p>
+        <p style="margin-bottom: 5px;"><strong>PROGRAMA INOVA GR — Resultado da Reunião de [Data]</strong></p>
+        <p style="margin-bottom: 5px;">• <strong>Ouvimos vocês:</strong> Recebemos <strong>[X]</strong> relatos e ideias desde a última reunião.</p>
+        <p style="margin-bottom: 5px;">• <strong>Decidimos e planejamos:</strong> Aprovamos a ação <strong>[Código e Nome da Ação]</strong>, sob responsabilidade de <strong>[Nome / Setor]</strong>, com entrega até <strong>[Data]</strong>. Não seguiremos neste momento com <strong>[Tema]</strong> porque <strong>[Justificativa clara e respeitosa]</strong>.</p>
+        <p style="margin-bottom: 5px;">• <strong>Resolvemos na prática:</strong> Concluímos a ação <strong>[Código e Nome]</strong> — <em>[descrever o ganho em 1 frase]</em>. Nosso agradecimento a <strong>[Nome de quem sugeriu, se identificado]</strong> e à equipe de <strong>[Setor executor]</strong>!</p>
+        <p style="margin-bottom: 5px;">• <strong>Processo padronizado:</strong> O fluxo <strong>[Nome do Fluxo]</strong> ganhou um novo item de conferência na aba <em>Mapeamento de Processos</em>.</p>
+        <p style="margin-bottom: 0;">• <strong>Tem uma ideia ou viu algo que pode melhorar?</strong> Aponte a câmera do celular para o QR Code deste mural ou consulte seu protocolo em <code>/consultar</code>.</p>
       </div>
 
       <footer class="doc-footer-bar">
-        <span>Metalúrgica GR — Manual de Governança e Operação do Sistema Inova GR</span>
-        <span>Documento formatado em padrão A4 para impressão e consulta</span>
+        <span>Metalúrgica GR — Manual Oficial de Governança e Operação do Sistema Inova GR</span>
+        <span>Documento completo de referência operacional e gerencial</span>
       </footer>
     </section>
 

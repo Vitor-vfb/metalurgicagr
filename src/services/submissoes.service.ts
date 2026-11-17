@@ -252,3 +252,135 @@ export async function listarMinhasPendenciasKanban(
 
   return { pendencias, etapasMap };
 }
+
+export async function listarDadosMeuPainel(
+  perfil: Pick<PerfilUsuario, "id" | "nome" | "area_id">
+): Promise<{
+  submissoesPessoais: Submissao[];
+  relatosArea: Submissao[];
+  pendenciasPessoais: AcaoKanban[];
+  acoesArea: AcaoKanban[];
+  areasMap: Record<string, string>;
+  acoesMap: Record<string, AcaoResumo>;
+  etapasMap: Record<string, EtapaKanban>;
+}> {
+  const supabase = createClient();
+
+  const subQuery = perfil.area_id
+    ? supabase
+        .from("submissoes")
+        .select("*")
+        .or(`autor_id.eq.${perfil.id},area_destino_id.eq.${perfil.area_id}`)
+        .order("created_at", { ascending: false })
+    : supabase
+        .from("submissoes")
+        .select("*")
+        .eq("autor_id", perfil.id)
+        .order("created_at", { ascending: false });
+
+  const [
+    { data: subData },
+    { data: areasData },
+    { data: acoesData },
+    { data: etapasData },
+  ] = await Promise.all([
+    subQuery,
+    supabase.from("areas").select("id, nome"),
+    supabase
+      .from("acoes_kanban")
+      .select("*")
+      .order("prazo", { ascending: true, nullsFirst: false }),
+    supabase
+      .from("etapas_kanban")
+      .select("*")
+      .order("ordem", { ascending: true }),
+  ]);
+
+  const areasMap: Record<string, string> = {};
+  (areasData ?? []).forEach((a: Pick<Area, "id" | "nome">) => {
+    areasMap[a.id] = a.nome;
+  });
+
+  const etapasMap: Record<string, EtapaKanban> = {};
+  (etapasData ?? []).forEach((e: EtapaKanban) => {
+    etapasMap[e.slug] = e;
+  });
+
+  const acoesMap: Record<string, AcaoResumo> = {};
+  (acoesData ?? []).forEach((a: AcaoKanban) => {
+    acoesMap[a.id] = {
+      id: a.id,
+      codigo: a.codigo,
+      titulo: a.titulo,
+      status: a.status,
+    };
+  });
+
+  const todasSubmissoes = (subData ?? []) as Submissao[];
+  const submissoesPessoais = todasSubmissoes.filter(
+    (s) => s.autor_id === perfil.id
+  );
+  const relatosArea = perfil.area_id
+    ? todasSubmissoes.filter((s) => s.area_destino_id === perfil.area_id)
+    : [];
+
+  const nomeLower = perfil.nome.trim().toLowerCase();
+
+  const isAcaoEmAberto = (acao: AcaoKanban): boolean => {
+    const etapa = etapasMap[acao.status];
+    const tipoFinal =
+      etapa?.tipo_final ??
+      (acao.status === "concluido"
+        ? "concluido"
+        : acao.status === "recusado"
+        ? "recusado"
+        : null);
+
+    return (
+      tipoFinal !== "concluido" &&
+      tipoFinal !== "recusado" &&
+      acao.status !== "concluido" &&
+      acao.status !== "recusado"
+    );
+  };
+
+  const sortPorPrazo = (a: AcaoKanban, b: AcaoKanban): number => {
+    if (!a.prazo && !b.prazo) return b.codigo - a.codigo;
+    if (!a.prazo) return 1;
+    if (!b.prazo) return -1;
+    return a.prazo.localeCompare(b.prazo);
+  };
+
+  const acoesAbertas = ((acoesData ?? []) as AcaoKanban[]).filter(
+    isAcaoEmAberto
+  );
+
+  const pendenciasPessoais = acoesAbertas
+    .filter((acao) => {
+      if (acao.responsavel_id === perfil.id) return true;
+      if (nomeLower.length >= 3) {
+        const quem = String(
+          acao.plano_5w2h?.quem ?? acao.plano_5w2h?.who ?? ""
+        ).toLowerCase();
+        if (quem.includes(nomeLower)) return true;
+      }
+      return false;
+    })
+    .sort(sortPorPrazo);
+
+  const acoesArea = perfil.area_id
+    ? acoesAbertas
+        .filter((acao) => acao.area_responsavel_id === perfil.area_id)
+        .sort(sortPorPrazo)
+    : [];
+
+  return {
+    submissoesPessoais,
+    relatosArea,
+    pendenciasPessoais,
+    acoesArea,
+    areasMap,
+    acoesMap,
+    etapasMap,
+  };
+}

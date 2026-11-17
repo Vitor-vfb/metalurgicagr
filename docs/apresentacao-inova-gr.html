@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação Executiva — Inova GR | EXPA Consulting</title>
+  <style>
+    :root {
+      --navy: #0F2942;
+      --navy-dark: #091B2C;
+      --navy-light: #1A3E5E;
+      --navy-tint: #EBF1F6;
+      --orange: #EA580C;
+      --orange-light: #FFF3ED;
+      --orange-border: #FDBA8C;
+      --bg-canvas: #F4F6F8;
+      --surface: #FFFFFF;
+      --text-main: #0F2942;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border: #CBD5E1;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--navy-dark);
+      color: var(--text-main);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      overflow-x: hidden;
+    }
+
+    /* Container com scroll-snap para TV */
+    .deck-container {
+      width: 100vw;
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    /* Cada slide é uma tela 16:9 exata */
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      position: relative;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.4vh 4.2vw 2.8vh 4.2vw;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 0.7vh;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 72%, var(--orange) 72%, var(--orange) 100%);
+    }
+
+    /* Cabeçalho padrão do slide */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2vw;
+      padding-bottom: 1.8vh;
+      border-bottom: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .slide-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6vw;
+      font-size: clamp(11px, 0.95vw, 15px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--orange);
+      margin-bottom: 0.5vh;
+    }
+
+    .spin-pill {
+      background: var(--orange);
+      color: #FFFFFF;
+      padding: 0.2vh 0.65vw;
+      border-radius: 4px;
+      font-size: clamp(10px, 0.85vw, 13px);
+      font-weight: 800;
+    }
+
+    .navy-pill {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 0.2vh 0.65vw;
+      border-radius: 4px;
+      font-size: clamp(10px, 0.85vw, 13px);
+      font-weight: 800;
+    }
+
+    .slide-title {
+      font-size: clamp(24px, 2.35vw, 38px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(14px, 1.18vw, 19px);
+      color: var(--text-body);
+      font-weight: 500;
+      margin-top: 0.4vh;
+    }
+
+    .slide-num-badge {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: clamp(13px, 1.05vw, 17px);
+      font-weight: 800;
+      padding: 0.7vh 1vw;
+      border-radius: 8px;
+      border-bottom: 3px solid var(--orange);
+      flex-shrink: 0;
+    }
+
+    /* Corpo principal do slide */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.2vh;
+      padding: 1.6vh 0;
+      min-height: 0;
+    }
+
+    /* Rodapé do slide */
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.2vh;
+      border-top: 1px solid var(--border);
+      font-size: clamp(11px, 0.88vw, 14px);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+    }
+
+    .expa-logo-slot {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .expa-logo-img {
+      height: 2.6vh;
+      max-height: 28px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .expa-logo-fallback {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3vh 0.7vw;
+      border: 1.5px dashed var(--orange);
+      background: var(--orange-light);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: clamp(10px, 0.8vw, 12.5px);
+      border-radius: 5px;
+    }
+
+    .speaker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5vw;
+      padding: 0.35vh 0.8vw;
+      border-radius: 999px;
+      background: var(--navy-tint);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: clamp(10px, 0.82vw, 13px);
+    }
+
+    .speaker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* ==========================================================================
+       GRIDS, CARDS E COMPONENTES VISUAIS DE ALTO IMPACTO PARA TV
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.8vw;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5vw;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2vw;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 2.2vh 1.6vw;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-navy {
+      border-top: 5px solid var(--navy);
+    }
+
+    .card-orange {
+      border-top: 5px solid var(--orange);
+    }
+
+    .card-dark {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+      border-top: 5px solid var(--orange);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8vw;
+      margin-bottom: 1.2vh;
+    }
+
+    .card-num {
+      width: 2.4vw;
+      height: 2.4vw;
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: clamp(14px, 1.15vw, 19px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-num.orange {
+      background: var(--orange);
+    }
+
+    .card-title {
+      font-size: clamp(17px, 1.4vw, 23px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.22;
+    }
+
+    .card-dark .card-title {
+      color: #FFFFFF;
+    }
+
+    .card-text {
+      font-size: clamp(13.5px, 1.08vw, 17.5px);
+      color: var(--text-body);
+      line-height: 1.48;
+    }
+
+    .card-dark .card-text {
+      color: #E2E8F0;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1vh;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65vw;
+      font-size: clamp(13.5px, 1.08vw, 17.5px);
+      color: var(--text-body);
+      line-height: 1.42;
+    }
+
+    .bullet-list li::before {
+      content: "▸";
+      color: var(--orange);
+      font-weight: 900;
+      font-size: 1.1em;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .card-dark .bullet-list li {
+      color: #F1F5F9;
+    }
+
+    /* Callout Banner */
+    .banner-strip {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-left: 6px solid var(--orange);
+      border-radius: 10px;
+      padding: 1.6vh 1.8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5vw;
+      font-size: clamp(14px, 1.12vw, 18px);
+    }
+
+    .banner-strip strong {
+      color: #FDBA8C;
+    }
+
+    .banner-light {
+      background: var(--orange-light);
+      color: var(--navy);
+      border: 1.5px solid var(--orange-border);
+      border-left: 6px solid var(--orange);
+      border-radius: 10px;
+      padding: 1.5vh 1.8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5vw;
+      font-size: clamp(13.5px, 1.08vw, 17.5px);
+    }
+
+    /* Fluxogramas Horizontais */
+    .flow-chain {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0.7vw;
+    }
+
+    .flow-box {
+      flex: 1;
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      border-top: 5px solid var(--orange);
+      border-radius: 10px;
+      padding: 1.6vh 1.1vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 1.8vw, 30px);
+      font-weight: 900;
+      color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    /* Mockups de Interface do Sistema */
+    .ui-window {
+      background: var(--surface);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 41, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ui-topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 0.9vh 1.2vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(11px, 0.9vw, 14.5px);
+      font-weight: 700;
+    }
+
+    .ui-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ui-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .ui-dot.orange {
+      background: var(--orange);
+    }
+
+    .ui-content {
+      padding: 1.6vh 1.3vw;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2vh;
+      background: #F8FAFC;
+    }
+
+    /* Badges de Status */
+    .badge {
+      display: inline-block;
+      padding: 0.3vh 0.65vw;
+      border-radius: 6px;
+      font-size: clamp(10.5px, 0.85vw, 13.5px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-navy { background: var(--navy); color: #FFFFFF; }
+    .badge-orange { background: var(--orange); color: #FFFFFF; }
+    .badge-green { background: var(--success-bg); color: var(--success); border: 1px solid #86EFAC; }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); border: 1px solid #FDE68A; }
+    .badge-red { background: var(--danger-bg); color: var(--danger); border: 1px solid #FCA5A5; }
+    .badge-neutral { background: var(--navy-tint); color: var(--navy); border: 1px solid var(--border); }
+
+    /* Tabelas Executivas para TV */
+    .exec-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+
+    .exec-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 1.2vh 1.2vw;
+      font-size: clamp(12.5px, 1vw, 16px);
+      font-weight: 800;
+    }
+
+    .exec-table td {
+      padding: 1.15vh 1.2vw;
+      border-bottom: 1px solid var(--border);
+      font-size: clamp(12.5px, 1vw, 16px);
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .exec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Controles Flutuantes de Apresentação (Ocultos na Impressão) */
+    .deck-controls {
+      position: fixed;
+      bottom: 1.8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: rgba(9, 27, 44, 0.92);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(6px);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    .ctrl-counter {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FDBA8C;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       REGRAS DE IMPRESSÃO / EXPORTAÇÃO PDF 16:9
+       ========================================================================== */
+    @media print {
+      html, body {
+        background: var(--bg-canvas);
+        overflow: visible;
+        height: auto;
+      }
+
+      .deck-container {
+        width: 16in;
+        height: auto;
+        overflow: visible;
+        scroll-snap-type: none;
+      }
+
+      .slide {
+        width: 16in;
+        height: 9in;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        border-bottom: none;
+      }
+
+      .no-print, .deck-controls, .speaker-tag {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Flutuante de Navegação para TV (Some automaticamente no PDF) -->
+  <div class="deck-controls no-print" aria-label="Controles da apresentação">
+    <button type="button" class="ctrl-btn" onclick="goSlide(-1)" title="Slide anterior (←)">← Anterior</button>
+    <span id="slideCounter" class="ctrl-counter">1 / 12</span>
+    <button type="button" class="ctrl-btn" onclick="goSlide(1)" title="Próximo slide (→)">Próximo →</button>
+    <button type="button" class="ctrl-btn" onclick="toggleFullScreen()" title="Tela cheia (Tecla F)">Tela Cheia</button>
+    <button type="button" class="ctrl-btn" style="background: var(--orange); border-color: var(--orange);" onclick="window.print()">Exportar PDF</button>
+  </div>
+
+  <main class="deck-container" id="deckContainer">
+
+    <!-- ========================================================================
+         SLIDE 1 — CAPA INSTITUCIONAL
+         ======================================================================== -->
+    <section class="slide" data-slide="1" style="background: linear-gradient(135deg, #FFFFFF 0%, #EDF2F7 100%);">
+      <div class="slide-header" style="border-bottom-width: 2px;">
+        <div style="display: flex; align-items: center; gap: 1.5vw;">
+          <!-- Espaço da Logo EXPA Consulting em Destaque -->
+          <div class="expa-logo-slot">
+            <img
+              src="./expa-logo.png"
+              alt="EXPA Consulting"
+              style="height: 5.5vh; max-height: 58px; width: auto; object-fit: contain;"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="expa-logo-fallback" style="display: none; padding: 1vh 1.2vw; font-size: clamp(12px, 1vw, 15px);">
+              [Inserir logo EXPA Consulting: docs/expa-logo.png]
+            </span>
+          </div>
+          <span style="height: 4vh; width: 2px; background: var(--border);"></span>
+          <!-- Logo da Metalúrgica GR -->
+          <div style="display: flex; align-items: center; gap: 0.8vw;">
+            <img
+              src="../public/logopreta.png"
+              alt="Metalúrgica GR"
+              style="height: 5.5vh; max-height: 58px; width: auto; object-fit: contain;"
+              onerror="if(this.src.indexOf('../public')!==-1){this.src='/logopreta.png';}else{this.style.display='none';}"
+            />
+            <span style="font-weight: 800; font-size: clamp(14px, 1.15vw, 18px); color: var(--navy);">Metalúrgica GR</span>
+          </div>
+        </div>
+        <span class="slide-num-badge">APRESENTAÇÃO EXECUTIVA</span>
+      </div>
+
+      <div class="slide-body" style="justify-content: center; gap: 3vh;">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">ENTREGA OFICIAL</span>
+            <span>TRANSFORMANDO OPERAÇÃO EM RESULTADO AUDITÁVEL</span>
+          </div>
+          <h1 style="font-size: clamp(34px, 3.6vw, 60px); font-weight: 900; color: var(--navy); line-height: 1.1; letter-spacing: -0.025em; max-width: 88%;">
+            Inova GR: Gestão de Melhorias, Inovação e Processos
+          </h1>
+          <p style="font-size: clamp(18px, 1.55vw, 26px); color: var(--text-body); font-weight: 500; margin-top: 1.4vh; max-width: 82%;">
+            Da captação de ideias no chão de fábrica à padronização operacional e melhoria contínua
+          </p>
+        </div>
+
+        <div class="grid-4" style="margin-top: 1vh;">
+          <div class="card card-navy">
+            <span class="badge badge-navy" style="align-self: flex-start; margin-bottom: 0.8vh;">1. Captação QR Code</span>
+            <p class="card-text">Acesso imediato no chão de fábrica sem barreira de senha e com protocolo público.</p>
+          </div>
+          <div class="card card-orange">
+            <span class="badge badge-orange" style="align-self: flex-start; margin-bottom: 0.8vh;">2. Priorização &amp; 5W2H</span>
+            <p class="card-text">Matriz GUT para melhorias e Matriz Impacto × Esforço para projetos de inovação.</p>
+          </div>
+          <div class="card card-navy">
+            <span class="badge badge-navy" style="align-self: flex-start; margin-bottom: 0.8vh;">3. Ciclo PDCA Completo</span>
+            <p class="card-text">Quadro Kanban com travas de governança, auditoria de eficácia e ranking de premiação.</p>
+          </div>
+          <div class="card card-orange">
+            <span class="badge badge-orange" style="align-self: flex-start; margin-bottom: 0.8vh;">4. Processos Mapeados</span>
+            <p class="card-text">Biblioteca de fluxos com marcos de entrada, checklist interativo e impressão em A4.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <strong>EXPA Consulting</strong>
+          <span>•</span>
+          <span>Projeto de Governança Operacional &amp; Inovação — Metalúrgica GR</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • Abertura (~1 min)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 2 — [S] SITUAÇÃO ATUAL
+         ======================================================================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">[S] SITUAÇÃO ATUAL</span>
+            <span>DIAGNÓSTICO DO CONTEXTO OPERACIONAL</span>
+          </div>
+          <h2 class="slide-title">Uma operação industrial dinâmica que cresce em complexidade</h2>
+          <p class="slide-subtitle">Múltiplas áreas conectadas diariamente do pedido comercial até a expedição</p>
+        </div>
+        <span class="slide-num-badge">02 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="card-title">Operação de Ritmo Intenso</span>
+              <span class="card-num">01</span>
+            </div>
+            <p class="card-text">
+              Pedidos personalizados, prazos curtos e necessidade constante de sincronia entre <strong>Comercial, Engenharia, Produção e Expedição</strong>.
+            </p>
+          </div>
+
+          <div class="card card-orange">
+            <div class="card-head">
+              <span class="card-title">Conhecimento na Prática</span>
+              <span class="card-num orange">02</span>
+            </div>
+            <p class="card-text">
+              A equipe conhece profundamente o trabalho técnico, mas grande parte das regras de passagem de bastão ficava concentrada na <strong>experiência individual</strong>.
+            </p>
+          </div>
+
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="card-title">Demandas por Múltiplas Frentes</span>
+              <span class="card-num">03</span>
+            </div>
+            <p class="card-text">
+              Apontamentos de melhoria e dúvidas sobre processos surgem todos os dias no turno, exigindo rapidez de resposta da liderança.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cadeia Operacional da Fábrica -->
+        <div class="card" style="padding: 2vh 1.8vw; background: #FFFFFF;">
+          <div style="font-size: clamp(12px, 0.95vw, 15px); font-weight: 800; text-transform: uppercase; color: var(--navy); margin-bottom: 1.2vh; letter-spacing: 0.05em;">
+            Fluxo Diário de Trabalho Entre os Setores da Metalúrgica GR
+          </div>
+          <div class="flow-chain">
+            <div class="flow-box">
+              <span class="badge badge-navy" style="align-self: flex-start;">1. Comercial / Vendas</span>
+              <p class="card-text" style="margin-top: 0.8vh; font-size: clamp(12.5px, 0.98vw, 15.5px);">Recebe especificações, medidas, quantidade e prazo do cliente.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <span class="badge badge-navy" style="align-self: flex-start;">2. Engenharia / Projetos</span>
+              <p class="card-text" style="margin-top: 0.8vh; font-size: clamp(12.5px, 0.98vw, 15.5px);">Elabora desenho técnico na revisão correta e abre a Ordem de Serviço.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <span class="badge badge-navy" style="align-self: flex-start;">3. Produção / Fábrica</span>
+              <p class="card-text" style="margin-top: 0.8vh; font-size: clamp(12.5px, 0.98vw, 15.5px);">Separa matéria-prima, executa corte/dobra/usinagem e confere a peça.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <span class="badge badge-navy" style="align-self: flex-start;">4. Expedição / Logística</span>
+              <p class="card-text" style="margin-top: 0.8vh; font-size: clamp(12.5px, 0.98vw, 15.5px);">Embala, emite nota fiscal, avisa o cliente e conclui a entrega.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Situação Operacional</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • ~1 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 3 — [P] PROBLEMAS IDENTIFICADOS
+         ======================================================================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">[P] PROBLEMAS IDENTIFICADOS</span>
+            <span>TRÊS GARGALOS CENTRAIS MAPEADOS</span>
+          </div>
+          <h2 class="slide-title">O que impedia as melhorias e a padronização de avançarem</h2>
+          <p class="slide-subtitle">Três pontos críticos diagnosticados na rotina entre operação e gestão</p>
+        </div>
+        <span class="slide-num-badge">03 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-orange">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-orange">Gargalo 01</span>
+                <span class="card-num orange">1</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1.2vh;">Ausência de canal estruturado para ouvir o chão de fábrica</h3>
+              <ul class="bullet-list">
+                <li>Sugestões e problemas falados apenas em conversas de corredor ou mensagens soltas.</li>
+                <li>Sem número de protocolo nem retorno claro para quem apontou a melhoria.</li>
+                <li>Falta de distinção entre <strong>corrigir um problema atual</strong> e <strong>propor uma inovação</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card card-navy">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-navy">Gargalo 02</span>
+                <span class="card-num">2</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1.2vh;">Processos não mapeados e sem checklist entre etapas</h3>
+              <ul class="bullet-list">
+                <li>Dependência informal de perguntar às pessoas como cada etapa deve ser feita.</li>
+                <li>Passagem de bastão entre setores sem critério claro de <strong>entrada</strong> e <strong>saída</strong>.</li>
+                <li>Ausência de um <strong>checklist padrão impresso ou digital</strong> do que conferir antes de avançar.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card card-orange">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-orange">Gargalo 03</span>
+                <span class="card-num orange">3</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1.2vh;">Falta de rastreabilidade e de critério objetivo de priorização</h3>
+              <ul class="bullet-list">
+                <li>Sem régua técnica para decidir o que é crítico e o que traz retorno rápido.</li>
+                <li>Ações combinadas sem responsável formal, sem 5W2H e sem controle de vencimento.</li>
+                <li>Tarefas dadas como "prontas" sem auditar depois se o problema realmente acabou.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner-strip">
+          <span><strong>Diagnóstico Central:</strong> A empresa não carecia de boas ideias ou esforço da equipe — carecia de um <strong>sistema único de governança</strong> para captar, priorizar, executar e padronizar.</span>
+          <span class="badge badge-orange">Foco na Causa Raiz</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Problemas Mapeados</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • ~1 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 4 — [I] IMPLICAÇÃO E IMPACTO NA OPERAÇÃO
+         ======================================================================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">[I] IMPLICAÇÃO E IMPACTO</span>
+            <span>O CUSTO OCULTO DE NÃO AGIR</span>
+          </div>
+          <h2 class="slide-title">Como esses 3 gargalos afetam diretamente tempo, equipe e margem</h2>
+          <p class="slide-subtitle">Quando o processo não é claro e as ideias se perdem, a operação paga a conta todos os dias</p>
+        </div>
+        <span class="slide-num-badge">04 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="badge badge-red">Impacto Cultural</span>
+              <span style="font-weight: 900; color: var(--orange); font-size: 1.4vw;">01</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 1vh;">Perda de Boas Ideias e Desengajamento</h3>
+            <p class="card-text">
+              Quando um operador avisa sobre uma falha duas vezes e nada acontece, na terceira vez ele <strong>silencia</strong>. A empresa perde oportunidades valiosas de quem está na máquina todos os dias.
+            </p>
+          </div>
+
+          <div class="card card-orange">
+            <div class="card-head">
+              <span class="badge badge-red">Impacto Operacional</span>
+              <span style="font-weight: 900; color: var(--orange); font-size: 1.4vw;">02</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 1vh;">Retrabalho nas Passagens de Setor</h3>
+            <p class="card-text">
+              Sem checklist de entrada e saída entre Comercial, Engenharia e Produção, ordens avançam com informação faltando — gerando <strong>paradas de linha, dúvidas e atrasos na entrega</strong>.
+            </p>
+          </div>
+
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="badge badge-red">Impacto Gerencial</span>
+              <span style="font-weight: 900; color: var(--orange); font-size: 1.4vw;">03</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 1vh;">Gestores Apagando Incêndio</h3>
+            <p class="card-text">
+              Líderes e diretores gastam energia resolvendo os mesmos problemas repetitivos toda semana porque a solução anterior não foi <strong>auditada nem transformada em padrão</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="banner-light">
+          <div>
+            <strong style="color: var(--orange); text-transform: uppercase; font-size: 0.9em; display: block;">Conclusão Executiva</strong>
+            <span>Resolver problemas isolados não basta: é preciso unir <strong>Melhoria Contínua (PDCA)</strong> com <strong>Mapeamento de Processos</strong> no mesmo lugar.</span>
+          </div>
+          <span class="badge badge-navy">Virada de Chave</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Implicações no Negócio</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 2 • ~1,5 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 5 — [N] NECESSIDADE DE SOLUÇÃO: O ECOSSISTEMA INOVA GR
+         ======================================================================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">[N] NECESSIDADE DE SOLUÇÃO</span>
+            <span>ARQUITETURA DA PLATAFORMA INOVA GR</span>
+          </div>
+          <h2 class="slide-title">O Ecossistema Inova GR: Dois Pilares Integrados</h2>
+          <p class="slide-subtitle">Uma plataforma única que conecta a resolução de problemas à padronização definitiva dos processos</p>
+        </div>
+        <span class="slide-num-badge">05 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <!-- PILAR 1 -->
+          <div class="card card-dark">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-orange">PILAR 01 • MOTOR PDCA</span>
+                <span style="font-size: 1.1vw; font-weight: 700; color: #FDBA8C;">5 Etapas Rastreáveis</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1.2vh; font-size: clamp(20px, 1.65vw, 27px);">
+                Inovação &amp; Melhoria Contínua
+              </h3>
+              <p class="card-text" style="margin-bottom: 1.6vh;">
+                Transforma apontamentos e ideias do chão de fábrica em ações priorizadas, executadas com 5W2H e auditadas na prática:
+              </p>
+              <ul class="bullet-list">
+                <li><strong>1. Captação Democrática:</strong> QR Code sem login (<code>/enviar</code>) + Consulta pública (<code>/consultar</code>).</li>
+                <li><strong>2. Triagem por Área:</strong> Caixa de entrada em <code>Relatos</code> com filtro automático por setor.</li>
+                <li><strong>3. Priorização Inteligente:</strong> Matriz <strong>GUT</strong> (Melhorias) e <strong>Impacto × Esforço</strong> (Inovação).</li>
+                <li><strong>4. Execução Kanban + 5W2H:</strong> Travas obrigatórias de avanço e semáforo no <code>Meu Painel</code>.</li>
+                <li><strong>5. Eficácia &amp; Premiação:</strong> Auditoria pós-entrega, reabertura automática e Ranking de pontos.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PILAR 2 -->
+          <div class="card card-orange" style="background: #FFFFFF; border-width: 2px;">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-navy">PILAR 02 • CLAREZA OPERACIONAL</span>
+                <span style="font-size: 1.1vw; font-weight: 800; color: var(--orange);">Novo Módulo Central</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1.2vh; font-size: clamp(20px, 1.65vw, 27px);">
+                Mapeamento de Processos &amp; Padronização
+              </h3>
+              <p class="card-text" style="margin-bottom: 1.6vh;">
+                Elimina a falta de clareza nos processos da empresa com uma biblioteca viva de fluxos operacionais acessível a todos:
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Biblioteca de Processos:</strong> Fluxo Padrão de OS (Pedido à Entrega) + criação livre de novos fluxos por Diretores e Gestores.</li>
+                <li><strong>Regras Claras de Passagem:</strong> Cada etapa define <strong>Área Responsável</strong>, <strong>Marco de Entrada</strong>, <strong>Checklist</strong> e <strong>Marco de Saída</strong>.</li>
+                <li><strong>Simulador Interativo na Tela:</strong> Treinamento prático marcando os itens de conferência (<code>0% a 100%</code>).</li>
+                <li><strong>Impressão em Folha A4:</strong> Gera checklist físico limpo (<code>☐</code>) para prancheta ou mural na fábrica.</li>
+                <li><strong>Conexão com Melhorias:</strong> Botão direto para propor melhoria quando surgir gargalo em uma etapa.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Visão Geral da Solução</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 2 • ~1 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 6 — PILAR 1 (ETAPAS 1 E 2): CAPTAÇÃO E TRIAGEM
+         ======================================================================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="navy-pill">PILAR 1 • ETAPAS 1 E 2</span>
+            <span>TELAS: /ENVIAR, /CONSULTAR E RELATOS</span>
+          </div>
+          <h2 class="slide-title">Captação Democrática no Chão de Fábrica e Triagem Ágil</h2>
+          <p class="slide-subtitle">Zero barreira para o colaborador enviar; organização total para o gestor analisar</p>
+        </div>
+        <span class="slide-num-badge">06 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <!-- Mockup Tela 1: Envio QR Code -->
+          <div class="ui-window">
+            <div class="ui-topbar">
+              <div class="ui-dots">
+                <span class="ui-dot orange"></span>
+                <span class="ui-dot"></span>
+                <span style="margin-left: 6px;">1. Envio via QR Code (/enviar) e Nova Contribuição</span>
+              </div>
+              <span class="badge badge-orange">Sem Login no QR Code</span>
+            </div>
+            <div class="ui-content">
+              <div class="grid-2" style="gap: 0.8vw;">
+                <div class="card" style="padding: 1.2vh 1vw; border-top: 3px solid var(--navy);">
+                  <strong style="font-size: 0.98vw; color: var(--navy);">Proposta de Melhoria</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-muted); margin-top: 0.3vh;">Corrigir gargalos, retrabalho, desperdício ou segurança.</span>
+                </div>
+                <div class="card" style="padding: 1.2vh 1vw; border-top: 3px solid var(--orange);">
+                  <strong style="font-size: 0.98vw; color: var(--navy);">Ideia de Inovação</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-muted); margin-top: 0.3vh;">Sugerir novas ferramentas, controles ou métodos.</span>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 1.2vh 1vw;">
+                <div style="font-weight: 800; font-size: 0.92vw; color: var(--navy); margin-bottom: 0.6vh;">Fluxo Guiado em 3 Passos Rápidos:</div>
+                <p style="font-size: 0.88vw; color: var(--text-body);">
+                  <strong>Passo 1:</strong> Assunto e local • <strong>Passo 2:</strong> Diagnóstico, impacto e sugestão • <strong>Passo 3:</strong> Área destino e opção <strong>Identificado</strong> (soma pontos) ou <strong>Anônimo</strong>.
+                </p>
+              </div>
+
+              <div style="background: var(--navy); color: #FFF; padding: 1.1vh 1.1vw; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.9vw;">Protocolo gerado na hora: <strong style="color: #FDBA8C;">#28</strong></span>
+                <span class="badge badge-orange">Consulta pública em /consultar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mockup Tela 2: Caixa de Triagem Relatos -->
+          <div class="ui-window">
+            <div class="ui-topbar">
+              <div class="ui-dots">
+                <span class="ui-dot orange"></span>
+                <span class="ui-dot"></span>
+                <span style="margin-left: 6px;">2. Tela Relatos — Caixa de Triagem por Área</span>
+              </div>
+              <span class="badge badge-green">Escopo por Setor</span>
+            </div>
+            <div class="ui-content">
+              <div class="grid-4" style="gap: 0.5vw;">
+                <div style="background:#FFF; border:1px solid var(--border); border-top:3px solid var(--orange); border-radius:6px; padding:0.8vh 0.6vw;">
+                  <strong style="font-size:0.82vw; display:block;">Sem ação</strong>
+                  <span style="font-size:0.75vw; color:var(--text-muted);">Novos relatos</span>
+                </div>
+                <div style="background:#FFF; border:1px solid var(--border); border-top:3px solid var(--navy); border-radius:6px; padding:0.8vh 0.6vw;">
+                  <strong style="font-size:0.82vw; display:block;">Em andamento</strong>
+                  <span style="font-size:0.75vw; color:var(--text-muted);">Ligados a Ação</span>
+                </div>
+                <div style="background:#FFF; border:1px solid var(--border); border-top:3px solid var(--success); border-radius:6px; padding:0.8vh 0.6vw;">
+                  <strong style="font-size:0.82vw; display:block;">Solucionados</strong>
+                  <span style="font-size:0.75vw; color:var(--text-muted);">Entregues</span>
+                </div>
+                <div style="background:#FFF; border:1px solid var(--border); border-top:3px solid var(--danger); border-radius:6px; padding:0.8vh 0.6vw;">
+                  <strong style="font-size:0.82vw; display:block;">Recusados</strong>
+                  <span style="font-size:0.75vw; color:var(--text-muted);">C/ justificativa</span>
+                </div>
+              </div>
+
+              <div class="card" style="padding: 1.2vh 1vw;">
+                <div style="font-weight: 800; font-size: 0.92vw; color: var(--navy); margin-bottom: 0.6vh;">As 4 Ações de Triagem do Gestor:</div>
+                <ul class="bullet-list" style="gap: 0.5vh;">
+                  <li style="font-size: 0.86vw;"><strong>Criar Nova Ação no Kanban (A-XX):</strong> Converte o relato em plano de trabalho.</li>
+                  <li style="font-size: 0.86vw;"><strong>Vincular a uma Ação Existente:</strong> Agrupa relatos repetidos sobre o mesmo problema.</li>
+                  <li style="font-size: 0.86vw;"><strong>Transferir Área Destino:</strong> Redireciona na hora se pertencer a outro departamento.</li>
+                  <li style="font-size: 0.86vw;"><strong>Recusar com Justificativa:</strong> Exige justificativa técnica obrigatória para arquivar.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Captação e Triagem</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • ~1,5 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 7 — PILAR 1 (ETAPA 3): PRIORIZAÇÃO INTELIGENTE
+         ======================================================================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="navy-pill">PILAR 1 • ETAPA 3</span>
+            <span>PRIORIZAÇÃO CIENTÍFICA NO KANBAN</span>
+          </div>
+          <h2 class="slide-title">Priorização Inteligente: Matriz GUT vs. Impacto × Esforço</h2>
+          <p class="slide-subtitle">Cada tipo de ação usa a ferramenta certa para evitar decisões subjetivas</p>
+        </div>
+        <span class="slide-num-badge">07 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <!-- Lado Esquerdo: Matriz GUT -->
+          <div class="card card-navy">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-navy">PARA MELHORIAS DE PROCESSO</span>
+                <span style="font-weight: 800; color: var(--navy); font-size: 1vw;">Escala 1 a 125 pts</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1vh;">Matriz GUT (Gravidade × Urgência × Tendência)</h3>
+              <p class="card-text" style="margin-bottom: 1.4vh;">
+                Notas de <strong>1 a 5</strong> para medir o tamanho do estrago (<strong>G</strong>), o tempo que dá para esperar (<strong>U</strong>) e a velocidade de piora (<strong>T</strong>). Ordena a coluna automaticamente:
+              </p>
+
+              <div style="display: flex; flex-direction: column; gap: 1vh;">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:1vh 1vw; border-radius:8px; background:var(--danger-bg); border:1px solid #FCA5A5;">
+                  <strong style="color:var(--danger); font-size:0.98vw;">Prioridade Crítica (64 a 125 pts)</strong>
+                  <span style="font-size:0.86vw; color:var(--danger); font-weight:700;">Ação imediata • Topo da fila</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:1vh 1vw; border-radius:8px; background:var(--warning-bg); border:1px solid #FDE68A;">
+                  <strong style="color:var(--warning); font-size:0.98vw;">Prioridade Média (27 a 63 pts)</strong>
+                  <span style="font-size:0.86vw; color:var(--warning); font-weight:700;">Programar no curto prazo</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:1vh 1vw; border-radius:8px; background:var(--success-bg); border:1px solid #86EFAC;">
+                  <strong style="color:var(--success); font-size:0.98vw;">Prioridade Baixa (1 a 26 pts)</strong>
+                  <span style="font-size:0.86vw; color:var(--success); font-weight:700;">Fluxo normal do setor</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lado Direito: Matriz Impacto x Esforço -->
+          <div class="card card-orange">
+            <div>
+              <div class="card-head">
+                <span class="badge badge-orange">PARA IDEIAS DE INOVAÇÃO</span>
+                <span style="font-weight: 800; color: var(--orange); font-size: 1vw;">Score: I × (6 - E)</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 1vh;">Matriz Impacto × Esforço (4 Quadrantes)</h3>
+              <p class="card-text" style="margin-bottom: 1.4vh;">
+                Cruza o <strong>Benefício Esperado (1–5)</strong> com a <strong>Complexidade/Custo (1–5)</strong> para destacar onde estão os ganhos mais rápidos:
+              </p>
+
+              <div class="grid-2" style="gap: 0.8vw;">
+                <div style="padding: 1.1vh 0.9vw; border-radius: 8px; background: var(--success-bg); border: 1.5px solid #86EFAC;">
+                  <strong style="color: var(--success); font-size: 0.95vw; display: block;">1. Vitória Rápida</strong>
+                  <span style="font-size: 0.82vw; color: var(--text-main);"><strong>Alto Impacto (4–5) e Baixo Esforço (1–2):</strong> Executar primeiro!</span>
+                </div>
+                <div style="padding: 1.1vh 0.9vw; border-radius: 8px; background: var(--warning-bg); border: 1.5px solid #FDE68A;">
+                  <strong style="color: var(--warning); font-size: 0.95vw; display: block;">2. Projeto Estratégico</strong>
+                  <span style="font-size: 0.82vw; color: var(--text-main);"><strong>Alto Impacto (4–5) e Alto Esforço (3–5):</strong> Planejar c/ Diretoria.</span>
+                </div>
+                <div style="padding: 1.1vh 0.9vw; border-radius: 8px; background: var(--navy-tint); border: 1.5px solid var(--border);">
+                  <strong style="color: var(--navy); font-size: 0.95vw; display: block;">3. Ganho Incremental</strong>
+                  <span style="font-size: 0.82vw; color: var(--text-main);"><strong>Impacto 1–3 e Esforço 1–2:</strong> Melhoria rápida na rotina.</span>
+                </div>
+                <div style="padding: 1.1vh 0.9vw; border-radius: 8px; background: #F1F5F9; border: 1.5px solid var(--border);">
+                  <strong style="color: var(--text-muted); font-size: 0.95vw; display: block;">4. Baixa Atratividade</strong>
+                  <span style="font-size: 0.82vw; color: var(--text-muted);"><strong>Impacto 1–3 e Esforço 3–5:</strong> Reavaliar ou postergar.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Critérios de Priorização</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • ~1,5 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 8 — PILAR 1 (ETAPA 4): EXECUÇÃO ESTRUTURADA (KANBAN + 5W2H + MEU PAINEL)
+         ======================================================================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="navy-pill">PILAR 1 • ETAPA 4</span>
+            <span>TELAS: KANBAN E MEU PAINEL</span>
+          </div>
+          <h2 class="slide-title">Execução Estruturada: Travas do Kanban, 5W2H e Semáforo de Prazos</h2>
+          <p class="slide-subtitle">Nenhuma ação entra em execução sem dono, sem plano 5W2H completo e sem data de entrega</p>
+        </div>
+        <span class="slide-num-badge">08 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <!-- Fluxo das Colunas do Kanban com Travas -->
+        <div class="ui-window">
+          <div class="ui-topbar">
+            <span>Quadro Kanban de Ações — Travas Automáticas de Governança em Cada Coluna</span>
+            <span class="badge badge-orange">Colunas Dinâmicas</span>
+          </div>
+          <div class="ui-content">
+            <div class="flow-chain">
+              <div class="flow-box" style="border-top-color: var(--navy);">
+                <strong style="font-size: 0.92vw; color: var(--navy);">1. EM ANÁLISE</strong>
+                <span style="font-size: 0.8vw; color: var(--text-body); margin: 0.5vh 0;">Ação criada a partir de 1 ou mais relatos.</span>
+                <span class="badge badge-neutral" style="font-size: 0.74vw;">Exige: Título e Tipo</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box" style="border-top-color: var(--navy);">
+                <strong style="font-size: 0.92vw; color: var(--navy);">2. APROVADO</strong>
+                <span style="font-size: 0.8vw; color: var(--text-body); margin: 0.5vh 0;">Aprovada pelo comitê/gestor para planejar.</span>
+                <span class="badge badge-orange" style="font-size: 0.74vw;">Trava: Responsável + GUT/I×E</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box" style="border-top-color: var(--orange);">
+                <strong style="font-size: 0.92vw; color: var(--navy);">3. EM EXECUÇÃO</strong>
+                <span style="font-size: 0.8vw; color: var(--text-body); margin: 0.5vh 0;">Equipe executando o plano na fábrica.</span>
+                <span class="badge badge-orange" style="font-size: 0.74vw;">Trava: 5W2H Completo + Prazo</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box" style="border-top-color: var(--orange);">
+                <strong style="font-size: 0.92vw; color: var(--navy);">4. VERIFICAÇÃO</strong>
+                <span style="font-size: 0.8vw; color: var(--text-body); margin: 0.5vh 0;">Conferência antes da entrega final.</span>
+                <span class="badge badge-neutral" style="font-size: 0.74vw;">Trava: 5W2H + Prazo</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box" style="border-top-color: var(--success);">
+                <strong style="font-size: 0.92vw; color: var(--success);">5. CONCLUÍDO</strong>
+                <span style="font-size: 0.8vw; color: var(--text-body); margin: 0.5vh 0;">Relatos mudam sozinhos p/ <em>Solucionado</em>.</span>
+                <span class="badge badge-green" style="font-size: 0.74vw;">Trava: Evidência Obtida</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-navy" style="padding: 1.6vh 1.4vw;">
+            <div class="card-head" style="margin-bottom: 0.6vh;">
+              <span class="card-title" style="font-size: 1.15vw;">Plano 5W2H Integrado na Ficha</span>
+              <span class="badge badge-navy">7 Campos Obrigatórios</span>
+            </div>
+            <p class="card-text" style="font-size: 0.92vw;">
+              <strong>What</strong> (O quê), <strong>Why</strong> (Por quê), <strong>Where</strong> (Onde), <strong>Who</strong> (Quem apoia), <strong>How</strong> (Como), <strong>When</strong> (Prazo) e <strong>How much</strong> (Quanto custa — com botão <em>"Não se enquadra / Sem custo"</em>). Inclui aba de <strong>Parecer Técnico</strong> entre setores.
+            </p>
+          </div>
+
+          <div class="card card-orange" style="padding: 1.6vh 1.4vw;">
+            <div class="card-head" style="margin-bottom: 0.6vh;">
+              <span class="card-title" style="font-size: 1.15vw;">Meu Painel: Semáforo Individual de Prazos</span>
+              <span class="badge badge-orange">Gestão de Rotina</span>
+            </div>
+            <p class="card-text" style="font-size: 0.92vw; margin-bottom: 0.8vh;">
+              Cada responsável vê em <strong>Meu Painel</strong> suas ações abertas com alerta automático:
+            </p>
+            <div style="display: flex; gap: 0.6vw; flex-wrap: wrap;">
+              <span class="badge badge-green">No prazo (&gt; 3 dias)</span>
+              <span class="badge badge-amber">Vence hoje / até 3d</span>
+              <span class="badge badge-red">Xd atrasado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Kanban, 5W2H e Meu Painel</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 2 • ~1,5 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 9 — PILAR 1 (ETAPA 5): FECHAMENTO DO CICLO (MELHORIA CONTÍNUA & PREMIAÇÕES)
+         ======================================================================== -->
+    <section class="slide" data-slide="9">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="navy-pill">PILAR 1 • ETAPA 5</span>
+            <span>TELAS: MELHORIA CONTÍNUA, PREMIAÇÕES E PAINEL</span>
+          </div>
+          <h2 class="slide-title">Fechamento do Ciclo PDCA: Auditoria de Eficácia e Reconhecimento</h2>
+          <p class="slide-subtitle">Fazer não é o mesmo que resolver: conferimos o resultado na prática e premiamos quem contribui</p>
+        </div>
+        <span class="slide-num-badge">09 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <!-- Auditoria de Eficácia -->
+          <div class="ui-window">
+            <div class="ui-topbar">
+              <span>1. Aba Melhoria Contínua — Verificação de Eficácia</span>
+              <span class="badge badge-orange">Auditoria Pós-Entrega</span>
+            </div>
+            <div class="ui-content">
+              <p style="font-size: 0.92vw; color: var(--text-body);">
+                Toda ação <strong>Concluída</strong> no Kanban entra automaticamente na fila de auditoria do setor com status <span class="badge badge-amber">Aguardando verificação</span>:
+              </p>
+
+              <div class="grid-2" style="gap: 0.8vw;">
+                <div style="background: var(--success-bg); border: 1.5px solid #86EFAC; border-radius: 8px; padding: 1.2vh 1vw;">
+                  <strong style="color: var(--success); font-size: 0.98vw; display: block;">✓ Resultado Eficaz</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-main);">O problema não voltou a acontecer. Registra o parecer técnico e encerra o ciclo PDCA.</span>
+                </div>
+                <div style="background: var(--danger-bg); border: 1.5px solid #FCA5A5; border-radius: 8px; padding: 1.2vh 1vw;">
+                  <strong style="color: var(--danger); font-size: 0.98vw; display: block;">↺ Necessita Ajuste</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-main);">Libera o botão <strong>"Reabrir Ação no Kanban"</strong>, devolvendo o card para <em>Em Execução</em>.</span>
+                </div>
+              </div>
+
+              <div style="background: #FFFFFF; border: 1px solid var(--border); padding: 1vh 1vw; border-radius: 8px; font-size: 0.86vw; color: var(--navy);">
+                <strong>Governança por Área:</strong> Cada Gestor audita as ações concluídas do seu próprio setor; a Diretoria acompanha a taxa de eficácia (%) de toda a empresa.
+              </div>
+            </div>
+          </div>
+
+          <!-- Premiações e Painel -->
+          <div class="ui-window">
+            <div class="ui-topbar">
+              <span>2. Telas Premiações &amp; Painel Executivo</span>
+              <span class="badge badge-green">Engajamento &amp; KPIs</span>
+            </div>
+            <div class="ui-content">
+              <div class="grid-2" style="gap: 0.8vw;">
+                <div class="card" style="padding: 1.1vh 1vw; border-top: 3px solid var(--navy);">
+                  <strong style="font-size: 1.3vw; color: var(--navy);">+2 pts</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-muted);">Por Ideia de Inovação enviada (identificada)</span>
+                </div>
+                <div class="card" style="padding: 1.1vh 1vw; border-top: 3px solid var(--orange);">
+                  <strong style="font-size: 1.3vw; color: var(--orange);">+10 pts</strong>
+                  <span style="font-size: 0.84vw; color: var(--text-muted);">Por Contribuição Solucionada no Kanban</span>
+                </div>
+              </div>
+
+              <ul class="bullet-list" style="gap: 0.6vh;">
+                <li style="font-size: 0.88vw;"><strong>Ranking em Tempo Real:</strong> Visão <em>Geral</em>, <em>Mensal</em> e <em>Anual</em> + Histórico mostrando lado a lado <strong>quem sugeriu</strong> e <strong>quem executou</strong>.</li>
+                <li style="font-size: 0.88vw;"><strong>Regras Configuráveis:</strong> A Diretoria ajusta os pesos de pontos a qualquer momento.</li>
+                <li style="font-size: 0.88vw;"><strong>Painel Executivo:</strong> 5 KPIs em tempo real (Recebidos, Sem ação, Em execução, Concluídas % e Tempo médio / Prazos vencidos).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Auditoria de Eficácia e Premiações</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 2 • ~1,5 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 10 — PILAR 2: MAPEAMENTO DE PROCESSOS E FIM DOS GARGALOS
+         ======================================================================== -->
+    <section class="slide" data-slide="10">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">PILAR 2 • DESTAQUE ESPECIAL</span>
+            <span>TELA: MAPEAMENTO DE PROCESSOS (/FLUXO-OS)</span>
+          </div>
+          <h2 class="slide-title">Mapeamento de Processos: Clareza Ponta a Ponta na Fábrica</h2>
+          <p class="slide-subtitle">Diretores e gestores criam fluxos para qualquer processo; todos consultam, simulam e imprimem em A4</p>
+        </div>
+        <span class="slide-num-badge">10 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <!-- Mockup Fiel da Tela Mapeamento de Processos -->
+        <div class="ui-window">
+          <div class="ui-topbar">
+            <div style="display:flex; align-items:center; gap:1vw;">
+              <span>Biblioteca de Fluxos Mapeados • Simulador Interativo (0% a 100%)</span>
+              <span class="badge badge-green">Acesso para Todos os Usuários</span>
+            </div>
+            <div style="display:flex; gap:0.6vw;">
+              <span class="badge badge-orange">+ Novo Fluxo de Processo</span>
+              <span class="badge badge-neutral">🖨️ Imprimir Fluxo A4</span>
+            </div>
+          </div>
+
+          <div class="ui-content">
+            <!-- 4 Cards Sequenciais do Fluxo Padrão de OS -->
+            <div class="grid-4" style="gap: 0.9vw;">
+              <div class="card card-navy" style="padding: 1.2vh 0.9vw;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4vh;">
+                    <strong style="font-size:0.95vw; color:var(--navy);">1. Pedido</strong>
+                    <span class="badge badge-neutral" style="font-size:0.7vw;">Comercial</span>
+                  </div>
+                  <div style="font-size:0.76vw; color:var(--text-muted); font-weight:700;">ENTRADA: O cliente fez o pedido</div>
+                  <div style="margin:0.6vh 0; font-size:0.8vw; color:var(--text-main);">
+                    ☐ Medida e Quantidade<br />
+                    ☐ Material e Prazo<br />
+                    ☐ Contato do cliente
+                  </div>
+                </div>
+                <div style="background:var(--navy-tint); padding:0.5vh 0.6vw; border-radius:5px; font-size:0.76vw; font-weight:700; color:var(--navy);">
+                  SAÍDA: Pedido completo → Etapa 2
+                </div>
+              </div>
+
+              <div class="card card-navy" style="padding: 1.2vh 0.9vw;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4vh;">
+                    <strong style="font-size:0.95vw; color:var(--navy);">2. Orçamento e Desenho</strong>
+                    <span class="badge badge-neutral" style="font-size:0.7vw;">Engenharia</span>
+                  </div>
+                  <div style="font-size:0.76vw; color:var(--text-muted); font-weight:700;">ENTRADA: Pedido completo</div>
+                  <div style="margin:0.6vh 0; font-size:0.8vw; color:var(--text-main);">
+                    ☐ Desenho na revisão certa<br />
+                    ☐ Orçamento aprovado<br />
+                    ☐ Prazo confirmado e OS aberta
+                  </div>
+                </div>
+                <div style="background:var(--navy-tint); padding:0.5vh 0.6vw; border-radius:5px; font-size:0.76vw; font-weight:700; color:var(--navy);">
+                  SAÍDA: OS aberta c/ desenho → Etapa 3
+                </div>
+              </div>
+
+              <div class="card card-orange" style="padding: 1.2vh 0.9vw;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4vh;">
+                    <strong style="font-size:0.95vw; color:var(--navy);">3. Produção</strong>
+                    <span class="badge badge-orange" style="font-size:0.7vw;">Produção</span>
+                  </div>
+                  <div style="font-size:0.76vw; color:var(--text-muted); font-weight:700;">ENTRADA: OS com desenho e plano</div>
+                  <div style="margin:0.6vh 0; font-size:0.8vw; color:var(--text-main);">
+                    ☐ Material separado<br />
+                    ☐ Desenho com quem vai fazer<br />
+                    ☐ Peça conferida com o desenho
+                  </div>
+                </div>
+                <div style="background:var(--orange-light); padding:0.5vh 0.6vw; border-radius:5px; font-size:0.76vw; font-weight:700; color:var(--orange);">
+                  SAÍDA: Peça pronta e conferida → Etapa 4
+                </div>
+              </div>
+
+              <div class="card card-navy" style="padding: 1.2vh 0.9vw;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4vh;">
+                    <strong style="font-size:0.95vw; color:var(--navy);">4. Entrega</strong>
+                    <span class="badge badge-neutral" style="font-size:0.7vw;">Expedição</span>
+                  </div>
+                  <div style="font-size:0.76vw; color:var(--text-muted); font-weight:700;">ENTRADA: Peça pronta e conferida</div>
+                  <div style="margin:0.6vh 0; font-size:0.8vw; color:var(--text-main);">
+                    ☐ Peça embalada e Nota emitida<br />
+                    ☐ Cliente avisado<br />
+                    ☐ Passo a passo registrado
+                  </div>
+                </div>
+                <div style="background:var(--success-bg); padding:0.5vh 0.6vw; border-radius:5px; font-size:0.76vw; font-weight:700; color:var(--success);">
+                  SAÍDA: Cliente recebeu → Fim do fluxo
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="padding: 1.3vh 1.2vw;">
+            <strong style="color: var(--navy); font-size: 0.98vw;">Criação Livre de Novos Processos</strong>
+            <p class="card-text" style="font-size: 0.86vw;">Diretores e gestores criam fluxos para qualquer rotina (do zero ou duplicando um modelo), definindo etapas, áreas e checklists.</p>
+          </div>
+          <div class="card" style="padding: 1.3vh 1.2vw;">
+            <strong style="color: var(--navy); font-size: 0.98vw;">Busca e Simulação de Treinamento</strong>
+            <p class="card-text" style="font-size: 0.86vw;">Qualquer usuário filtra por setor, simula a conferência etapa por etapa na tela e treina novos operadores com clareza visual.</p>
+          </div>
+          <div class="card" style="padding: 1.3vh 1.2vw;">
+            <strong style="color: var(--orange); font-size: 0.98vw;">Impressão A4 + Elo com Melhorias</strong>
+            <p class="card-text" style="font-size: 0.86vw;">Imprime a folha A4 com checklists físicos (<code>☐</code>) para a bancada e traz botão direto para <em>"Propor Melhoria nesta Etapa"</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Mapeamento de Processos</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 1 • ~2 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 11 — GOVERNANÇA, SEGURANÇA E ANTES VS. DEPOIS
+         ======================================================================== -->
+    <section class="slide" data-slide="11">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="navy-pill">GOVERNANÇA &amp; TRANSFORMAÇÃO</span>
+            <span>PERMISSÕES POR PERFIL E GANHO OPERACIONAL</span>
+          </div>
+          <h2 class="slide-title">Governança por Perfil e Comparativo Antes × Depois</h2>
+          <p class="slide-subtitle">Simplicidade para quem opera na ponta; controle e visão estratégica para quem lidera</p>
+        </div>
+        <span class="slide-num-badge">11 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <!-- Antes vs Depois -->
+          <div>
+            <table class="exec-table">
+              <thead>
+                <tr>
+                  <th style="width: 48%; background: #475569;">Cenário Anterior (Sem Inova GR)</th>
+                  <th style="width: 52%; background: var(--navy);">Novo Patamar (Com Inova GR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ideias faladas verbalmente e esquecidas</td>
+                  <td><strong>Protocolo oficial</strong> via QR Code e acompanhamento público</td>
+                </tr>
+                <tr>
+                  <td>Processos informais na cabeça das pessoas</td>
+                  <td><strong>Mapeamento de Processos</strong> com checklist simulável e A4</td>
+                </tr>
+                <tr>
+                  <td>Priorização subjetiva ("quem pede mais alto")</td>
+                  <td><strong>Matriz GUT</strong> (1–125) e <strong>Impacto × Esforço</strong> automáticos</td>
+                </tr>
+                <tr>
+                  <td>Tarefas sem dono claro ou prazo esquecido</td>
+                  <td><strong>Travas 5W2H</strong> no Kanban e semáforo no <strong>Meu Painel</strong></td>
+                </tr>
+                <tr>
+                  <td>Solucionado sem conferir se o erro voltou</td>
+                  <td><strong>Auditoria de Eficácia</strong> com reabertura automática</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Régua de Permissões por Perfil -->
+          <div style="display: flex; flex-direction: column; gap: 1.2vh;">
+            <div class="card card-navy" style="padding: 1.4vh 1.3vw;">
+              <div class="card-head" style="margin-bottom: 0.4vh;">
+                <strong style="font-size: 1.05vw; color: var(--navy);">1. Colaborador / Chão de Fábrica</strong>
+                <span class="badge badge-neutral">Operacional</span>
+              </div>
+              <p class="card-text" style="font-size: 0.88vw;">
+                Envia ideias/melhorias pelo QR Code (sem senha), consulta protocolos, acompanha suas entregas no <em>Meu Painel</em> e consulta/simula/imprime fluxos em <em>Mapeamento de Processos</em>.
+              </p>
+            </div>
+
+            <div class="card card-orange" style="padding: 1.4vh 1.3vw;">
+              <div class="card-head" style="margin-bottom: 0.4vh;">
+                <strong style="font-size: 1.05vw; color: var(--navy);">2. Gestor de Área</strong>
+                <span class="badge badge-orange">Escopo do Setor</span>
+              </div>
+              <p class="card-text" style="font-size: 0.88vw;">
+                Enxerga e trata em <em>Relatos</em>, no <em>Kanban</em> e em <em>Melhoria Contínua</em> <strong>exclusivamente os itens da sua própria área</strong>, além de criar e editar fluxos em <em>Mapeamento de Processos</em>.
+              </p>
+            </div>
+
+            <div class="card card-dark" style="padding: 1.4vh 1.3vw;">
+              <div class="card-head" style="margin-bottom: 0.4vh;">
+                <strong style="font-size: 1.05vw; color: #FFFFFF;">3. Diretoria / Administrador</strong>
+                <span class="badge badge-orange">Visão Global</span>
+              </div>
+              <p class="card-text" style="font-size: 0.88vw;">
+                Visão consolidada de todas as áreas no <em>Painel</em>, gestão de colunas do Kanban, regras de <em>Premiações</em> e controle de Áreas e Usuários em <em>Administração</em>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <div class="expa-logo-slot">
+            <img src="./expa-logo.png" alt="EXPA" class="expa-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+            <span class="expa-logo-fallback" style="display: none;">EXPA Consulting</span>
+          </div>
+          <span>•</span>
+          <span>Inova GR — Governança e Transformação</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentador 2 • ~1 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 12 — PRÓXIMOS PASSOS E ENCERRAMENTO
+         ======================================================================== -->
+    <section class="slide" data-slide="12" style="background: linear-gradient(135deg, #FFFFFF 0%, #EDF2F7 100%);">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">
+            <span class="spin-pill">PLANO DE VIRADA</span>
+            <span>IMPLANTAÇÃO PRÁTICA E RITO DE GESTÃO</span>
+          </div>
+          <h2 class="slide-title">Próximos Passos para Entrada em Operação</h2>
+          <p class="slide-subtitle">A plataforma e o Manual de Governança já estão prontos para uso imediato</p>
+        </div>
+        <span class="slide-num-badge">12 / 12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="badge badge-navy">PASSO 1 • IMEDIATO</span>
+              <span class="card-num">1</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0.8vh;">Estruturar Áreas e Gestores</h3>
+            <p class="card-text">
+              Em <strong>Administração</strong>, validar a lista de setores ativos da Metalúrgica GR e vincular cada Gestor à sua área correspondente.
+            </p>
+          </div>
+
+          <div class="card card-orange">
+            <div class="card-head">
+              <span class="badge badge-orange">PASSO 2 • SEMANA 1</span>
+              <span class="card-num orange">2</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0.8vh;">Validar e Imprimir Fluxos</h3>
+            <p class="card-text">
+              Em <strong>Mapeamento de Processos</strong>, revisar o <em>Fluxo Padrão de OS</em> com os líderes, cadastrar novos fluxos prioritários e imprimir os checklists A4.
+            </p>
+          </div>
+
+          <div class="card card-navy">
+            <div class="card-head">
+              <span class="badge badge-navy">PASSO 3 • LANÇAMENTO</span>
+              <span class="card-num">3</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0.8vh;">QR Code nos Murais e 1º Comitê</h3>
+            <p class="card-text">
+              Fixar os cartazes com QR Code nos setores, apresentar em 10 minutos no DDS e iniciar o rito semanal de triagem e reunião do comitê.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card Final de Encerramento com as Duas Marcas -->
+        <div class="card card-dark" style="padding: 2.4vh 2.2vw; flex-direction: row; align-items: center; justify-content: space-between; gap: 2vw;">
+          <div style="space-y: 0.6vh;">
+            <span class="badge badge-orange" style="margin-bottom: 0.8vh;">PRONTO PARA OPERAR</span>
+            <h3 style="font-size: clamp(20px, 1.8vw, 30px); font-weight: 900; color: #FFFFFF;">
+              Obrigado! Vamos abrir o sistema ao vivo e alinhar os primeiros fluxos?
+            </h3>
+            <p style="font-size: clamp(13px, 1.05vw, 17px); color: #CBD5E1; margin-top: 0.5vh;">
+              Acompanha este sistema o <strong>Manual Completo de Governança e Operação Inova GR</strong> para consulta e treinamento.
+            </p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 1.2vw; background: #FFFFFF; padding: 1.4vh 1.5vw; border-radius: 10px; flex-shrink: 0;">
+            <div class="expa-logo-slot">
+              <img
+                src="./expa-logo.png"
+                alt="EXPA Consulting"
+                style="height: 4.8vh; max-height: 50px; width: auto; object-fit: contain;"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="expa-logo-fallback" style="display: none;">
+                [Logo EXPA: docs/expa-logo.png]
+              </span>
+            </div>
+            <span style="height: 3.5vh; width: 1.5px; background: var(--border);"></span>
+            <img
+              src="../public/logopreta.png"
+              alt="Metalúrgica GR"
+              style="height: 4.8vh; max-height: 50px; width: auto; object-fit: contain;"
+              onerror="if(this.src.indexOf('../public')!==-1){this.src='/logopreta.png';}else{this.style.display='none';}"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-brand">
+          <strong>EXPA Consulting &amp; Metalúrgica GR</strong>
+          <span>•</span>
+          <span>Alinhamento Executivo e Perguntas</span>
+        </div>
+        <div class="speaker-tag">
+          <span class="speaker-dot"></span>
+          <span>Apresentadores 1 e 2 • ~1 min</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const container = document.getElementById("deckContainer");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counterEl = document.getElementById("slideCounter");
+      let currentIdx = 0;
+
+      function updateCounter(idx) {
+        currentIdx = Math.max(0, Math.min(slides.length - 1, idx));
+        if (counterEl) {
+          counterEl.textContent = (currentIdx + 1) + " / " + slides.length;
+        }
+      }
+
+      window.goSlide = function (delta) {
+        const nextIdx = Math.max(0, Math.min(slides.length - 1, currentIdx + delta));
+        slides[nextIdx].scrollIntoView({ behavior: "smooth" });
+        updateCounter(nextIdx);
+      };
+
+      window.toggleFullScreen = function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      };
+
+      if (container) {
+        container.addEventListener("scroll", function () {
+          const scrollPos = container.scrollTop;
+          const slideHeight = window.innerHeight || 1;
+          const idx = Math.round(scrollPos / slideHeight);
+          updateCounter(idx);
+        });
+      }
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          window.goSlide(1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          window.goSlide(-1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          slides[0].scrollIntoView({ behavior: "smooth" });
+          updateCounter(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          slides[slides.length - 1].scrollIntoView({ behavior: "smooth" });
+          updateCounter(slides.length - 1);
+        } else if (e.key === "f" || e.key === "F") {
+          window.toggleFullScreen();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

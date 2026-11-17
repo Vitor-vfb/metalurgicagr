@@ -10,11 +10,11 @@ import {
   CheckCircle2,
   ArrowRight,
   Clock,
+  Building2,
 } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import {
-  listarMinhasPendenciasKanban,
-  listarSubmissoesPorAutor,
+  listarDadosMeuPainel,
   type AcaoResumo,
 } from "@/services/submissoes.service";
 import type {
@@ -139,8 +139,20 @@ function getPrazoUrgenciaPill(prazo: string | null): {
 
 export default function MinhasContribuicoesPage() {
   const { perfilUsuario } = useUser();
-  const [contribuicoes, setContribuicoes] = useState<Submissao[]>([]);
-  const [pendencias, setPendencias] = useState<AcaoKanban[]>([]);
+  const [contribuicoesPessoais, setContribuicoesPessoais] = useState<
+    Submissao[]
+  >([]);
+  const [relatosArea, setRelatosArea] = useState<Submissao[]>([]);
+  const [pendenciasPessoais, setPendenciasPessoais] = useState<AcaoKanban[]>(
+    []
+  );
+  const [acoesArea, setAcoesArea] = useState<AcaoKanban[]>([]);
+  const [escopoAcoes, setEscopoAcoes] = useState<"pessoais" | "area">(
+    "pessoais"
+  );
+  const [escopoRelatos, setEscopoRelatos] = useState<"pessoais" | "area">(
+    "pessoais"
+  );
   const [etapasMap, setEtapasMap] = useState<Record<string, EtapaKanban>>({});
   const [areasMap, setAreasMap] = useState<Record<string, string>>({});
   const [acoesMap, setAcoesMap] = useState<Record<string, AcaoResumo>>({});
@@ -165,23 +177,45 @@ export default function MinhasContribuicoesPage() {
       setLoading(true);
       try {
         if (!perfilUsuario?.id) {
-          setContribuicoes([]);
-          setPendencias([]);
+          setContribuicoesPessoais([]);
+          setRelatosArea([]);
+          setPendenciasPessoais([]);
+          setAcoesArea([]);
           return;
         }
 
-        const [resultado, pendenciasResult] = await Promise.all([
-          listarSubmissoesPorAutor(perfilUsuario.id),
-          listarMinhasPendenciasKanban({
-            id: perfilUsuario.id,
-            nome: perfilUsuario.nome,
-          }),
-        ]);
-        setAreasMap(resultado.areasMap);
-        setAcoesMap(resultado.acoesMap);
-        setContribuicoes(resultado.submissoes);
-        setPendencias(pendenciasResult.pendencias);
-        setEtapasMap(pendenciasResult.etapasMap);
+        const res = await listarDadosMeuPainel({
+          id: perfilUsuario.id,
+          nome: perfilUsuario.nome,
+          area_id: perfilUsuario.area_id,
+        });
+
+        setAreasMap(res.areasMap);
+        setAcoesMap(res.acoesMap);
+        setEtapasMap(res.etapasMap);
+        setContribuicoesPessoais(res.submissoesPessoais);
+        setRelatosArea(res.relatosArea);
+        setPendenciasPessoais(res.pendenciasPessoais);
+        setAcoesArea(res.acoesArea);
+
+        // Comportamento inteligente: se o colaborador tiver 0 itens pessoais mas houver itens na área, abre direto a visão da área
+        if (
+          res.pendenciasPessoais.length === 0 &&
+          res.acoesArea.length > 0
+        ) {
+          setEscopoAcoes("area");
+        } else {
+          setEscopoAcoes("pessoais");
+        }
+
+        if (
+          res.submissoesPessoais.length === 0 &&
+          res.relatosArea.length > 0
+        ) {
+          setEscopoRelatos("area");
+        } else {
+          setEscopoRelatos("pessoais");
+        }
       } finally {
         setLoading(false);
       }
@@ -189,6 +223,19 @@ export default function MinhasContribuicoesPage() {
 
     load();
   }, [perfilUsuario]);
+
+  const areaUsuarioNome = useMemo(() => {
+    if (perfilUsuario?.area_nome) return perfilUsuario.area_nome;
+    if (perfilUsuario?.area_id && areasMap[perfilUsuario.area_id]) {
+      return areasMap[perfilUsuario.area_id];
+    }
+    return null;
+  }, [perfilUsuario, areasMap]);
+
+  const pendencias =
+    escopoAcoes === "area" ? acoesArea : pendenciasPessoais;
+  const contribuicoes =
+    escopoRelatos === "area" ? relatosArea : contribuicoesPessoais;
 
   const podeAcessarKanban =
     perfilUsuario?.role === "diretoria" || perfilUsuario?.role === "gestor";
@@ -293,15 +340,29 @@ export default function MinhasContribuicoesPage() {
 
   const kpis = useMemo(() => {
     return {
-      pendencias: pendencias.length,
-      total: contribuicoes.length,
-      semAcao: contribuicoes.filter((s) => s.status === "sem_acao").length,
-      emAndamento: contribuicoes.filter((s) => s.status === "em_andamento")
+      pendencias: pendenciasPessoais.length,
+      total: contribuicoesPessoais.length,
+      semAcao: contribuicoesPessoais.filter((s) => s.status === "sem_acao")
         .length,
-      concluidas: contribuicoes.filter((s) => s.status === "solucionado")
-        .length,
+      emAndamento: contribuicoesPessoais.filter(
+        (s) => s.status === "em_andamento"
+      ).length,
+      concluidas: contribuicoesPessoais.filter(
+        (s) => s.status === "solucionado"
+      ).length,
     };
-  }, [contribuicoes, pendencias]);
+  }, [contribuicoesPessoais, pendenciasPessoais]);
+
+  const kpisArea = useMemo(() => {
+    return {
+      pendencias: acoesArea.length,
+      total: relatosArea.length,
+      semAcao: relatosArea.filter((s) => s.status === "sem_acao").length,
+      emAndamento: relatosArea.filter((s) => s.status === "em_andamento")
+        .length,
+      concluidas: relatosArea.filter((s) => s.status === "solucionado").length,
+    };
+  }, [relatosArea, acoesArea]);
 
   const contribuicoesFiltradas = useMemo(() => {
     return contribuicoes.filter((s) => {
@@ -320,9 +381,17 @@ export default function MinhasContribuicoesPage() {
     <div className="t-reveal w-full max-w-[1800px] mx-auto space-y-6">
       {/* Cabeçalho com Ação */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#292D30]">Meu Painel</h1>
-          <p className="text-sm text-gray-600 mt-0.5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-[#292D30]">Meu Painel</h1>
+            {areaUsuarioNome && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-[#526B60] shadow-2xs">
+                <Building2 className="w-3.5 h-3.5" />
+                Setor: {areaUsuarioNome}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-gray-600">
             Visão geral das suas pendências de execução e histórico de
             contribuições enviadas
           </p>
@@ -349,6 +418,11 @@ export default function MinhasContribuicoesPage() {
           <p className="text-2xl font-bold text-[#292D30]">
             {loading ? "—" : kpis.pendencias}
           </p>
+          {areaUsuarioNome && !loading && (
+            <p className="text-[11px] text-amber-900/80 font-medium truncate">
+              {kpisArea.pendencias} na sua área: {areaUsuarioNome}
+            </p>
+          )}
         </Card>
 
         <Card
@@ -361,6 +435,11 @@ export default function MinhasContribuicoesPage() {
           <p className="text-2xl font-bold text-grafite">
             {loading ? "—" : kpis.total}
           </p>
+          {areaUsuarioNome && !loading && (
+            <p className="text-[11px] text-gray-500 font-medium truncate">
+              {kpisArea.total} na sua área: {areaUsuarioNome}
+            </p>
+          )}
         </Card>
 
         <Card
@@ -373,6 +452,11 @@ export default function MinhasContribuicoesPage() {
           <p className="text-2xl font-bold text-alerta">
             {loading ? "—" : kpis.semAcao}
           </p>
+          {areaUsuarioNome && !loading && (
+            <p className="text-[11px] text-gray-500 font-medium truncate">
+              {kpisArea.semAcao} na sua área: {areaUsuarioNome}
+            </p>
+          )}
         </Card>
 
         <Card
@@ -385,6 +469,11 @@ export default function MinhasContribuicoesPage() {
           <p className="text-2xl font-bold text-grafite">
             {loading ? "—" : kpis.emAndamento}
           </p>
+          {areaUsuarioNome && !loading && (
+            <p className="text-[11px] text-gray-500 font-medium truncate">
+              {kpisArea.emAndamento} na sua área: {areaUsuarioNome}
+            </p>
+          )}
         </Card>
 
         <Card
@@ -397,28 +486,69 @@ export default function MinhasContribuicoesPage() {
           <p className="text-2xl font-bold text-primaria">
             {loading ? "—" : kpis.concluidas}
           </p>
+          {areaUsuarioNome && !loading && (
+            <p className="text-[11px] text-gray-500 font-medium truncate">
+              {kpisArea.concluidas} na sua área: {areaUsuarioNome}
+            </p>
+          )}
         </Card>
       </div>
 
       {/* Seção Superior: Minhas Pendências e Atividades Futuras */}
       <section className="bg-white border border-gray-300/85 shadow-sm rounded-2xl p-6 mb-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-gray-200 pb-3">
           <div>
             <h2 className="text-lg font-bold text-[#292D30]">
-              Minhas Pendências e Atividades Futuras
+              {escopoAcoes === "area"
+                ? `Ações em Andamento na Minha Área${
+                    areaUsuarioNome ? ` (${areaUsuarioNome})` : ""
+                  }`
+                : "Minhas Pendências e Atividades Futuras"}
             </h2>
             <p className="text-xs text-gray-600 mt-0.5">
-              Ações do Kanban atribuídas a você como responsável ou participante
+              {escopoAcoes === "area"
+                ? "Acompanhamento de todas as ações do Kanban vinculadas ao seu setor"
+                : "Ações do Kanban atribuídas a você como responsável ou participante"}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F5F3] border border-gray-200 text-xs font-semibold text-[#292D30] self-start sm:self-center">
-            <Clock className="w-3.5 h-3.5 text-[#526B60]" />
-            {loading
-              ? "Carregando..."
-              : `${pendencias.length} ${
-                  pendencias.length === 1 ? "pendência" : "pendências"
-                }`}
-          </span>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {perfilUsuario?.area_id && (
+              <div className="inline-flex bg-[#F4F5F3] border border-gray-200 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setEscopoAcoes("pessoais")}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    escopoAcoes === "pessoais"
+                      ? "bg-[#526B60] text-white"
+                      : "text-gray-700 hover:text-[#292D30]"
+                  }`}
+                >
+                  Minhas Pendências ({pendenciasPessoais.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEscopoAcoes("area")}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    escopoAcoes === "area"
+                      ? "bg-[#526B60] text-white"
+                      : "text-gray-700 hover:text-[#292D30]"
+                  }`}
+                >
+                  Ações da Minha Área ({acoesArea.length})
+                </button>
+              </div>
+            )}
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F5F3] border border-gray-200 text-xs font-semibold text-[#292D30]">
+              <Clock className="w-3.5 h-3.5 text-[#526B60]" />
+              {loading
+                ? "Carregando..."
+                : `${pendencias.length} ${
+                    pendencias.length === 1 ? "item" : "itens"
+                  }`}
+            </span>
+          </div>
         </div>
 
         {!loading && pendencias.length > 0 && (
@@ -641,12 +771,45 @@ export default function MinhasContribuicoesPage() {
         )}
       </section>
 
-      {/* Seção Inferior: Minhas Contribuições Enviadas */}
+      {/* Seção Inferior: Minhas Contribuições Enviadas / Relatos da Minha Área */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-[#292D30]">
-            Minhas Contribuições Enviadas
-          </h2>
+          <div>
+            <h2 className="text-lg font-bold text-[#292D30]">
+              {escopoRelatos === "area"
+                ? `Relatos e Contribuições da Minha Área${
+                    areaUsuarioNome ? ` (${areaUsuarioNome})` : ""
+                  }`
+                : "Minhas Contribuições Enviadas"}
+            </h2>
+          </div>
+
+          {perfilUsuario?.area_id && (
+            <div className="inline-flex bg-white border border-gray-200 rounded-lg p-0.5 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setEscopoRelatos("pessoais")}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  escopoRelatos === "pessoais"
+                    ? "bg-[#526B60] text-white"
+                    : "text-gray-700 hover:text-[#292D30]"
+                }`}
+              >
+                Enviadas por Mim ({contribuicoesPessoais.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setEscopoRelatos("area")}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  escopoRelatos === "area"
+                    ? "bg-[#526B60] text-white"
+                    : "text-gray-700 hover:text-[#292D30]"
+                }`}
+              >
+                Relatos da Minha Área ({relatosArea.length})
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Barra de Filtros Rápidos */}

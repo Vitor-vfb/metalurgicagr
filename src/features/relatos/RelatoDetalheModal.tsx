@@ -189,6 +189,8 @@ export function RelatoDetalheModal({
       open={Boolean(relato)}
       onClose={onClose}
       maxWidth="2xl"
+      zIndexClassName="z-50"
+      backdropClassName="bg-black/45 backdrop-blur-[1px]"
       bodyClassName="p-6 overflow-y-auto overscroll-contain space-y-5 flex-1"
       title={
         <>

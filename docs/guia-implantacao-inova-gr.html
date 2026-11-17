@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Técnico de Implantação e Infraestrutura — Sistema Inova GR | EXPA Consulting</title>
+  <style>
+    :root {
+      --grafite: #1E252B;
+      --navy-expa: #0F2942;
+      --laranja-expa: #D96B27;
+      --texto: #2B3136;
+      --muted: #5A626A;
+      --verde: #526B60;
+      --verde-escuro: #3D5249;
+      --verde-claro: #F2F6F4;
+      --ambar: #B0741E;
+      --ambar-claro: #FDF8EF;
+      --vermelho: #B83E39;
+      --vermelho-claro: #FDF3F2;
+      --azul-claro: #F0F5FA;
+      --borda: #D5DCE0;
+      --borda-forte: #B0BCC4;
+      --cinza-leve: #F6F8FA;
+      --code-bg: #F4F6F8;
+      --code-border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 13mm 14mm 17mm 14mm;
+      @bottom-left {
+        content: "Metalúrgica GR • Manual Técnico de Implantação e Infraestrutura (Sistema Inova GR) — EXPA Consulting";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #5A626A;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #1E252B;
+      }
+    }
+
+    @page :first {
+      margin: 13mm 14mm 13mm 14mm;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: #E4E9ED;
+      color: var(--texto);
+      font-size: 12.8px;
+      line-height: 1.58;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Barra superior fixa na tela (oculta na impressão) */
+    .screen-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--navy-expa);
+      color: #FFFFFF;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--laranja-expa);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .screen-toolbar-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .screen-toolbar-title span {
+      color: #CBD5E1;
+      font-weight: 400;
+      margin-left: 10px;
+      font-size: 12px;
+    }
+
+    .btn-print {
+      background: var(--laranja-expa);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-print:hover {
+      opacity: 0.92;
+    }
+
+    /* Folha A4 na tela */
+    .document-wrapper {
+      max-width: 210mm;
+      margin: 24px auto 48px;
+      background: #FFFFFF;
+      box-shadow: 0 8px 30px rgba(15, 41, 66, 0.1);
+      padding: 15mm 16mm 18mm 16mm;
+    }
+
+    /* ==========================================================================
+       CAPA EXECUTIVA (PÁGINA 1)
+       ========================================================================== */
+    .cover-page {
+      min-height: 252mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1.5px solid var(--borda-forte);
+      border-top: 10px solid var(--navy-expa);
+      padding: 32px 34px 26px;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid var(--borda);
+      padding-bottom: 18px;
+    }
+
+    .cover-brands {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .cover-logo-gr {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-divider {
+      width: 1.5px;
+      height: 44px;
+      background: var(--borda-forte);
+    }
+
+    .expa-logo-box {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .cover-logo-expa {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .expa-logo-fallback {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1.5px dashed var(--laranja-expa);
+      border-radius: 8px;
+      background: #FFF9F5;
+      color: var(--navy-expa);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .cover-tag {
+      display: inline-block;
+      padding: 6px 13px;
+      border: 1.5px solid var(--navy-expa);
+      color: var(--navy-expa);
+      background: var(--azul-claro);
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .cover-hero {
+      margin: 22px 0 18px;
+    }
+
+    .cover-eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--laranja-expa);
+      margin-bottom: 8px;
+    }
+
+    .cover-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .cover-subtitle {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .cover-divider {
+      width: 90px;
+      height: 4px;
+      background: var(--laranja-expa);
+      margin: 16px 0;
+    }
+
+    .cover-toc-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--navy-expa);
+      margin-bottom: 10px;
+    }
+
+    .cover-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cover-pillar-card {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      border-left: 4px solid var(--verde);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .cover-pillar-card.accent-navy {
+      border-left-color: var(--navy-expa);
+    }
+
+    .cover-pillar-card.accent-orange {
+      border-left-color: var(--laranja-expa);
+    }
+
+    .cover-pillar-card strong {
+      display: block;
+      font-size: 12.2px;
+      color: var(--navy-expa);
+      margin-bottom: 3px;
+    }
+
+    .cover-pillar-card span {
+      font-size: 11.3px;
+      color: var(--muted);
+      line-height: 1.38;
+      display: block;
+    }
+
+    .cover-footer {
+      border-top: 1.5px solid var(--borda);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .cover-footer div strong {
+      display: block;
+      color: var(--navy-expa);
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO RECORRENTE DE SEÇÃO E HIERARQUIA TIPOGRÁFICA
+       ========================================================================== */
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .section-banner {
+      background: #FFFFFF;
+      border: 2px solid var(--navy-expa);
+      border-left: 8px solid var(--laranja-expa);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .section-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: var(--navy-expa);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+
+    .section-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .section-main-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      line-height: 1.22;
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--borda);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .sec-num {
+      background: var(--verde);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    h3.sub-title {
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--grafite);
+      margin: 14px 0 7px;
+      padding-left: 9px;
+      border-left: 3.5px solid var(--laranja-expa);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      font-size: 12.8px;
+      color: var(--texto);
+      margin-bottom: 9px;
+      line-height: 1.56;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 11px;
+    }
+
+    li {
+      margin-bottom: 5px;
+      font-size: 12.6px;
+    }
+
+    code.inline-code {
+      font-family: "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+      font-size: 11.5px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      color: var(--navy-expa);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       BLOCOS DE CÓDIGO / SQL ESTILIZADOS
+       ========================================================================== */
+    .code-panel {
+      border: 1.5px solid var(--code-border);
+      border-left: 5px solid var(--navy-expa);
+      border-radius: 7px;
+      background: var(--code-bg);
+      margin: 10px 0 15px;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .code-panel.sql-panel {
+      border-left-color: var(--verde);
+    }
+
+    .code-panel.env-panel {
+      border-left-color: var(--laranja-expa);
+    }
+
+    .code-panel-header {
+      background: #E8EEF3;
+      border-bottom: 1px solid var(--code-border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-copy-code {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      color: var(--navy-expa);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-copy-code:hover {
+      background: var(--navy-expa);
+      color: #FFFFFF;
+    }
+
+    pre.code-content {
+      padding: 11px 14px;
+      font-family: "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+      font-size: 11.4px;
+      line-height: 1.48;
+      color: #1E293B;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    /* ==========================================================================
+       DIAGRAMA DE ARQUITETURA E CAIXAS DE APOIO
+       ========================================================================== */
+    .arch-diagram {
+      border: 1.5px solid var(--borda-forte);
+      border-radius: 8px;
+      padding: 16px;
+      background: #FFFFFF;
+      margin: 12px 0 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .arch-diagram-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy-expa);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--borda);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .arch-box {
+      flex: 1;
+      border: 1.5px solid var(--navy-expa);
+      border-top: 5px solid var(--navy-expa);
+      border-radius: 7px;
+      padding: 11px 12px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .arch-box.vercel {
+      border-top-color: var(--laranja-expa);
+    }
+
+    .arch-box.supabase {
+      border-top-color: var(--verde);
+    }
+
+    .arch-step-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .arch-box-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      margin: 3px 0 6px;
+    }
+
+    .arch-box-desc {
+      font-size: 11.4px;
+      color: var(--texto);
+      line-height: 1.4;
+    }
+
+    .arch-box-footer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--borda-forte);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--verde-escuro);
+    }
+
+    .arch-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      color: var(--laranja-expa);
+      font-weight: 900;
+      font-size: 16px;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .arch-arrow span {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 10px 0 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin: 10px 0 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .card-box {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      border-top: 4px solid var(--navy-expa);
+      border-radius: 7px;
+      padding: 12px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .card-box.green { border-top-color: var(--verde); }
+    .card-box.orange { border-top-color: var(--laranja-expa); }
+
+    .card-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .callout {
+      background: #FFFFFF;
+      border: 1px solid var(--borda-forte);
+      border-left: 5px solid var(--verde);
+      border-radius: 6px;
+      padding: 11px 14px;
+      margin: 10px 0 14px;
+      font-size: 12.2px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout.orange {
+      border-left-color: var(--laranja-expa);
+      background: #FFFDFB;
+    }
+
+    .callout.navy {
+      border-left-color: var(--navy-expa);
+      background: var(--azul-claro);
+    }
+
+    .callout.red {
+      border-left-color: var(--vermelho);
+      background: var(--vermelho-claro);
+    }
+
+    .callout-title {
+      font-size: 12.8px;
+      font-weight: 800;
+      color: var(--navy-expa);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 11.8px;
+      background: #FFFFFF;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: var(--cinza-leve);
+      color: var(--navy-expa);
+      font-weight: 800;
+      text-align: left;
+      padding: 8px 9px;
+      border: 1px solid var(--borda-forte);
+      border-bottom: 2px solid var(--navy-expa);
+      font-size: 11.2px;
+    }
+
+    td {
+      padding: 7px 9px;
+      border: 1px solid var(--borda);
+      vertical-align: top;
+      color: var(--texto);
+      background: #FFFFFF;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid var(--borda-forte);
+      background: #FFFFFF;
+      color: var(--grafite);
+      white-space: nowrap;
+    }
+
+    .pill-verde {
+      background: var(--verde-claro);
+      color: var(--verde-escuro);
+      border-color: var(--verde);
+    }
+
+    .pill-ambar {
+      background: var(--ambar-claro);
+      color: var(--ambar);
+      border-color: var(--ambar);
+    }
+
+    .pill-navy {
+      background: var(--azul-claro);
+      color: var(--navy-expa);
+      border-color: var(--navy-expa);
+    }
+
+    /* ==========================================================================
+       CHECKLIST DE GO-LIVE ESTILIZADO
+       ========================================================================== */
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1.5px solid var(--borda-forte);
+      border-left: 5px solid var(--verde);
+      border-radius: 7px;
+      padding: 11px 14px;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .checklist-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--verde);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checklist-body {
+      flex: 1;
+    }
+
+    .checklist-body strong {
+      display: block;
+      font-size: 13.2px;
+      color: var(--navy-expa);
+      margin-bottom: 3px;
+    }
+
+    .checklist-body p {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--texto);
+    }
+
+    /* Assinatura final EXPA Consulting */
+    .signature-footer {
+      margin-top: 22px;
+      border: 1.5px solid var(--borda-forte);
+      border-top: 4px solid var(--navy-expa);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--cinza-leve);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+      }
+      .screen-toolbar,
+      .btn-copy-code {
+        display: none !important;
+      }
+      .document-wrapper {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .cover-page {
+        min-height: 262mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Ação na Tela (Oculta na Impressão) -->
+  <div class="screen-toolbar">
+    <div class="screen-toolbar-title">
+      Manual Técnico de Implantação e Infraestrutura — Sistema Inova GR
+      <span>Metalúrgica GR • Assinado por EXPA Consulting • Pronto para PDF A4 (Ctrl + P)</span>
+    </div>
+    <button type="button" class="btn-print" onclick="window.print()">
+      Imprimir / Salvar em PDF A4
+    </button>
+  </div>
+
+  <div class="document-wrapper">
+
+    <!-- ========================================================================
+         CAPA EXECUTIVA (PÁGINA 1)
+         ======================================================================== -->
+    <section class="cover-page">
+      <div>
+        <div class="cover-top">
+          <div class="cover-brands">
+            <!-- Logo Metalúrgica GR (/public/logopreta.png) -->
+            <img
+              src="../public/logopreta.png"
+              alt="Metalúrgica GR"
+              class="cover-logo-gr"
+              onerror="if(this.src.indexOf('/public/logopreta.png')===-1){this.src='/public/logopreta.png';}else{this.style.display='none';}"
+            />
+            <div class="brand-divider"></div>
+            <!-- Espaço da Logo EXPA Consulting (./expa-logo.png) -->
+            <div class="expa-logo-box">
+              <img
+                src="./expa-logo.png"
+                alt="EXPA Consulting"
+                class="cover-logo-expa"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="expa-logo-fallback">
+                EXPA CONSULTING • [./expa-logo.png]
+              </span>
+            </div>
+          </div>
+          <span class="cover-tag">Manual Técnico de TI &amp; Diretoria</span>
+        </div>
+
+        <div class="cover-hero">
+          <div class="cover-eyebrow">Entregável de Engenharia, Banco de Dados e Cloud Deployment</div>
+          <h1 class="cover-title">
+            Manual Técnico de Implantação e Infraestrutura — Sistema Inova GR
+          </h1>
+          <p class="cover-subtitle">
+            Roteiro completo e passo a passo para a <strong>Diretoria</strong> e a <strong>Equipe de TI da Metalúrgica GR</strong> provisionarem o código-fonte no GitHub, configurarem o banco de dados PostgreSQL e regras de segurança no Supabase, criarem o primeiro Usuário Master e publicarem a aplicação na Vercel.
+          </p>
+          <div class="cover-divider"></div>
+          <p style="font-size: 12.6px; color: var(--texto); margin: 0;">
+            Documentação baseada fielmente na estrutura real do código-fonte (<code class="inline-code">src/</code>) e nos scripts SQL oficiais (<code class="inline-code">supabase/</code>), elaborada e assinada pela <strong>EXPA Consulting</strong>.
+          </p>
+        </div>
+
+        <div class="cover-toc-title">Estrutura Obrigatória deste Manual (6 Etapas de Implantação)</div>
+        <div class="cover-pillars">
+          <div class="cover-pillar-card accent-navy">
+            <strong>1. Arquitetura da Solução e Pré-requisitos</strong>
+            <span>Diagrama de conexão entre GitHub, Vercel e Supabase (100% gratuitos para iniciar e escaláveis) e criação das contas corporativas da Metalúrgica GR.</span>
+          </div>
+          <div class="cover-pillar-card accent-orange">
+            <strong>2. Obtendo o Código-Fonte pelo GitHub (Fork / Clone)</strong>
+            <span>Como acessar o repositório público oficial, realizar o Fork para a conta institucional da empresa ou clonar localmente via Git.</span>
+          </div>
+          <div class="cover-pillar-card">
+            <strong>3. Configuração do Banco de Dados no Supabase</strong>
+            <span>Criação do projeto na região São Paulo e ordem exata de execução dos 12 scripts SQL no SQL Editor (tabelas, triggers, RPCs e políticas RLS).</span>
+          </div>
+          <div class="cover-pillar-card accent-navy">
+            <strong>4. Criação do Primeiro Usuário Master (Diretoria)</strong>
+            <span>Bootstrap do primeiro administrador via Supabase Auth + comando SQL de elevação para <code class="inline-code">diretoria</code> e gestão dos demais usuários pelo painel web.</span>
+          </div>
+          <div class="cover-pillar-card accent-orange">
+            <strong>5. Publicação e Variáveis de Ambiente na Vercel</strong>
+            <span>Importação do repositório, tabela exata das chaves de API (<code class="inline-code">NEXT_PUBLIC_SUPABASE_URL</code>, <code class="inline-code">ANON_KEY</code>, <code class="inline-code">SERVICE_ROLE_KEY</code>) e configuração de URLs.</span>
+          </div>
+          <div class="cover-pillar-card">
+            <strong>6. Checklist Final de Go-Live (Pós-Implantação)</strong>
+            <span>Roteiro prático de validação em 5 passos: login Master, cadastro de Áreas, criação de Gestores/Colaboradores, Fluxo de Processos e QR Code <code class="inline-code">/enviar</code>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div>
+          <strong>Empresa Cliente</strong>
+          Metalúrgica GR
+        </div>
+        <div>
+          <strong>Consultoria Responsável</strong>
+          EXPA Consulting
+        </div>
+        <div>
+          <strong>Stack da Aplicação</strong>
+          Next.js 15 • Supabase • Vercel
+        </div>
+        <div>
+          <strong>Destinatários</strong>
+          Diretoria &amp; Equipe de TI
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SEÇÃO 1 — ARQUITETURA DA SOLUÇÃO E PRÉ-REQUISITOS (VISÃO GERAL PARA TI)
+         ======================================================================== -->
+    <section>
+      <div class="section-banner">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 01 de 06</span>
+          <span class="section-meta">Visão Geral para TI &amp; Governança</span>
+        </div>
+        <div class="section-main-title">1. Arquitetura da Solução e Pré-requisitos</div>
+        <p class="section-subtitle">Como os 3 serviços em nuvem (GitHub, Vercel e Supabase) se conectam e como criar as contas corporativas da Metalúrgica GR.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">1.1</span>
+        <span>Diagrama de Conexão da Infraestrutura Cloud</span>
+      </h2>
+
+      <p>
+        O <strong>Sistema Inova GR</strong> utiliza uma arquitetura moderna em nuvem (<em>Serverless</em>), sem necessidade de aquisição ou manutenção de servidores físicos locais. Os três serviços operam integrados, possuem planos iniciais <strong>100% gratuitos (Free Tier)</strong> e escalam automaticamente conforme a demanda da fábrica:
+      </p>
+
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">
+          <span>Fluxo de Arquitetura e Comunicação Criptografada (HTTPS / TLS)</span>
+          <span class="pill pill-navy">Zero Servidor Local • Alta Disponibilidade</span>
+        </div>
+        <div class="arch-row">
+          <div class="arch-box">
+            <div>
+              <div class="arch-step-badge">1. Repositório de Código</div>
+              <div class="arch-box-title">GitHub</div>
+              <div class="arch-box-desc">
+                Armazena e versiona o código-fonte da aplicação (<code class="inline-code">src/</code>) e os scripts SQL (<code class="inline-code">supabase/</code>) sob propriedade da conta da Metalúrgica GR.
+              </div>
+            </div>
+            <div class="arch-box-footer">github.com • Plano Free</div>
+          </div>
+
+          <div class="arch-arrow">
+            ➔
+            <span>Deploy Automático (CI/CD)</span>
+          </div>
+
+          <div class="arch-box vercel">
+            <div>
+              <div class="arch-step-badge">2. Hospedagem &amp; Build Web</div>
+              <div class="arch-box-title">Vercel (Next.js 15)</div>
+              <div class="arch-box-desc">
+                Compila e hospeda as páginas web, o formulário público (<code class="inline-code">/enviar</code>), os painéis gerenciais e as rotas administrativas (<code class="inline-code">/api/admin/usuarios</code>) com SSL gratuito.
+              </div>
+            </div>
+            <div class="arch-box-footer">vercel.com • Edge Network</div>
+          </div>
+
+          <div class="arch-arrow">
+            ⟷
+            <span>Chaves API + JWT + Service Role</span>
+          </div>
+
+          <div class="arch-box supabase">
+            <div>
+              <div class="arch-step-badge">3. Banco, Auth &amp; Segurança</div>
+              <div class="arch-box-title">Supabase (PostgreSQL)</div>
+              <div class="arch-box-desc">
+                Gerencia o banco relacional PostgreSQL, autenticação de usuários (<strong>Auth</strong>), triggers automáticas de pontuação e segurança por linha (<strong>RLS</strong>).
+              </div>
+            </div>
+            <div class="arch-box-footer">supabase.com • Região São Paulo</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">1.2</span>
+        <span>Passo a Passo para Criação das Contas Corporativas</span>
+      </h2>
+
+      <div class="callout orange">
+        <span class="callout-title">Recomendação Oficial da EXPA Consulting — Propriedade Corporativa</span>
+        Crie as três contas utilizando um <strong>e-mail institucional da Metalúrgica GR</strong> (ex.: <code class="inline-code">ti@metalurgicagr.com.br</code> ou <code class="inline-code">sistema@metalurgicagr.com.br</code>). Isso garante que o código-fonte, o banco de dados e o domínio pertençam permanentemente à empresa, independentemente de trocas de equipe.
+      </div>
+
+      <div class="grid-3">
+        <div class="card-box">
+          <div class="card-box-title">
+            <span>1. Conta no GitHub</span>
+            <span class="pill pill-navy">github.com</span>
+          </div>
+          <ol style="padding-left: 16px; margin-bottom: 0;">
+            <li>Acesse <strong>github.com</strong> e clique em <strong>Sign up</strong>.</li>
+            <li>Cadastre o e-mail corporativo da Metalúrgica GR, defina uma senha forte e escolha o usuário (ex.: <code class="inline-code">metalurgica-gr</code>).</li>
+            <li>Valide o código enviado por e-mail para ativar a conta.</li>
+          </ol>
+        </div>
+
+        <div class="card-box green">
+          <div class="card-box-title">
+            <span>2. Conta no Supabase</span>
+            <span class="pill pill-verde">supabase.com</span>
+          </div>
+          <ol style="padding-left: 16px; margin-bottom: 0;">
+            <li>Acesse <strong>supabase.com</strong> e clique em <strong>Start your project</strong>.</li>
+            <li>Clique em <strong>Continue with GitHub</strong> usando a conta corporativa criada no passo anterior.</li>
+            <li>Crie uma organização chamada <strong>Metalurgica GR</strong> no plano <strong>Free ($0/mês)</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="card-box orange">
+          <div class="card-box-title">
+            <span>3. Conta na Vercel</span>
+            <span class="pill pill-ambar">vercel.com</span>
+          </div>
+          <ol style="padding-left: 16px; margin-bottom: 0;">
+            <li>Acesse <strong>vercel.com/signup</strong>.</li>
+            <li>Escolha o perfil <strong>Hobby</strong> (gratuito) e informe o nome <strong>Metalúrgica GR</strong>.</li>
+            <li>Clique em <strong>Continue with GitHub</strong> e autorize o acesso aos repositórios da empresa.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           SEÇÃO 2 — OBTENDO O CÓDIGO-FONTE PELO GITHUB (FORK / CLONE)
+           ====================================================================== -->
+      <div class="section-banner" style="margin-top: 22px;">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 02 de 06</span>
+          <span class="section-meta">Controle e Soberania do Código-Fonte</span>
+        </div>
+        <div class="section-main-title">2. Obtendo o Código-Fonte pelo GitHub (Fork / Clone)</div>
+        <p class="section-subtitle">Como transferir o repositório público disponibilizado para a conta oficial da Metalúrgica GR.</p>
+      </div>
+
+      <p>
+        Todo o código-fonte da aplicação e os scripts de banco de dados estão disponibilizados no repositório público oficial:
+        <strong><code class="inline-code">https://github.com/Vitor-vfb/metalurgicagr</code></strong>. A equipe de TI pode escolher entre realizar o <strong>Fork</strong> (recomendado e imediato pelo navegador) ou o <strong>Clone via Git</strong>:
+      </p>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <div class="card-box-title">
+            <span>Opção A — Realizar o Fork (Recomendado)</span>
+            <span class="pill pill-verde">Pelo Navegador</span>
+          </div>
+          <p style="font-size: 12px;">Cria uma cópia completa do projeto diretamente dentro da conta do GitHub da Metalúrgica GR em 30 segundos:</p>
+          <ol style="padding-left: 16px; margin-bottom: 0;">
+            <li>Logado na conta corporativa do GitHub, acesse:<br /><code class="inline-code">https://github.com/Vitor-vfb/metalurgicagr</code></li>
+            <li>No canto superior direito da tela, clique no botão <strong>Fork</strong> ➔ <strong>Create a new fork</strong>.</li>
+            <li>Confirme a conta da Metalúrgica GR em <strong>Owner</strong> e mantenha o nome <code class="inline-code">metalurgicagr</code> (ou <code class="inline-code">inova-gr</code>).</li>
+            <li>Clique em <strong>Create fork</strong>. O repositório agora pertence à conta da empresa.</li>
+          </ol>
+        </div>
+
+        <div class="card-box orange">
+          <div class="card-box-title">
+            <span>Opção B — Clonar Localmente via Git</span>
+            <span class="pill pill-ambar">Via Terminal</span>
+          </div>
+          <p style="font-size: 12px;">Ideal caso a TI deseje criar um repositório <strong>Privado</strong> na organização ou rodar o projeto localmente antes do deploy:</p>
+          <div class="code-panel" style="margin: 6px 0 0;">
+            <div class="code-panel-header">
+              <span>Terminal (Bash / PowerShell)</span>
+              <button type="button" class="btn-copy-code" onclick="copyCode(this)">Copiar</button>
+            </div>
+            <pre class="code-content">git clone https://github.com/Vitor-vfb/metalurgicagr.git inova-gr
+cd inova-gr
+git remote set-url origin https://github.com/CONTA-GR/inova-gr.git
+git push -u origin main</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SEÇÃO 3 — CONFIGURAÇÃO DO BANCO DE DADOS NO SUPABASE (SCRIPTS SQL)
+         ======================================================================== -->
+    <section class="page-break">
+      <div class="section-banner">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 03 de 06</span>
+          <span class="section-meta">Banco de Dados PostgreSQL, Triggers e RLS</span>
+        </div>
+        <div class="section-main-title">3. Configuração do Banco de Dados no Supabase</div>
+        <p class="section-subtitle">Criação do projeto no Supabase e ordem exata de execução dos scripts existentes na pasta supabase/.</p>
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-num">3.1</span>
+        <span>Criando o Novo Projeto no Painel do Supabase</span>
+      </h2>
+
+      <ol>
+        <li>Acesse <strong>supabase.com/dashboard</strong> e clique no botão verde <strong>New project</strong>.</li>
+        <li>Preencha as configurações da instância PostgreSQL:
+          <ul>
+            <li><strong>Organization:</strong> Selecione <code class="inline-code">Metalurgica GR</code>.</li>
+            <li><strong>Project Name:</strong> Informe <code class="inline-code">inova-gr-producao</code>.</li>
+            <li><strong>Database Password:</strong> Clique em <em>Generate a password</em> (ou crie uma senha forte de 16+ caracteres) e <strong>anote-a no cofre de senhas da TI</strong>.</li>
+            <li><strong>Region:</strong> Escolha obrigatoriamente <strong><code class="inline-code">South America (São Paulo) — sa-east-1</code></strong> para garantir resposta imediata nos celulares e computadores da fábrica.</li>
+          </ul>
+        </li>
+        <li>Clique em <strong>Create new project</strong> e aguarde cerca de 1 a 2 minutos até o painel exibir o status <strong>Project is ready / Active</strong>.</li>
+      </ol>
+
+      <h2 class="sec-title">
+        <span class="sec-num">3.2</span>
+        <span>Ordem Exata de Execução dos Scripts SQL (<code class="inline-code">supabase/</code>)</span>
+      </h2>
+
+      <p>
+        No menu lateral esquerdo do Supabase, clique em <strong>SQL Editor</strong> ➔ <strong>+ New query</strong>. Abra cada arquivo da pasta <code class="inline-code">supabase/</code> do repositório na <strong>ordem exata de 01 a 12 abaixo</strong>, cole seu conteúdo no editor e clique em <strong>Run</strong> (<code class="inline-code">Ctrl + Enter</code>):
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 7%;">Ordem</th>
+            <th style="width: 28%;">Arquivo em <code class="inline-code">supabase/</code></th>
+            <th style="width: 53%;">O que este script cria no Banco de Dados (Tabelas, Triggers, RPCs e RLS)</th>
+            <th style="width: 12%;">Execução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01</strong></td>
+            <td><code class="inline-code">schema.sql</code></td>
+            <td>Habilita <code class="inline-code">pgcrypto</code>, cria a função <code class="inline-code">handle_updated_at()</code> e cria as <strong>6 tabelas base</strong>: <code class="inline-code">areas</code>, <code class="inline-code">usuarios</code>, <code class="inline-code">configuracao_formulario</code>, <code class="inline-code">acoes_kanban</code> (com coluna gerada <code class="inline-code">gut_score</code>), <code class="inline-code">submissoes</code> e <code class="inline-code">etapas_fluxo_os</code>, além de 10 índices de busca.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>02</strong></td>
+            <td><code class="inline-code">auth_trigger.sql</code></td>
+            <td>Cria a trigger automática <code class="inline-code">on_auth_user_created</code> (<code class="inline-code">handle_new_auth_user()</code>) que espelha novos logins de <code class="inline-code">auth.users</code> para <code class="inline-code">public.usuarios</code>. Cria as funções RPC <code class="inline-code">get_my_role()</code> e <code class="inline-code">get_my_area_id()</code> (<code class="inline-code">SECURITY DEFINER</code>) e ativa <strong>RLS</strong> nas 6 tabelas.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>03</strong></td>
+            <td><code class="inline-code">etapa3_updates.sql</code></td>
+            <td>Adiciona a coluna <code class="inline-code">nome_identificado</code> em <code class="inline-code">submissoes</code>, atualiza a constraint de perfis e cria as políticas RLS públicas (<code class="inline-code">anon</code> e <code class="inline-code">authenticated</code>) que permitem o envio de ideias via QR Code (<code class="inline-code">/enviar</code>) e consulta de protocolo (<code class="inline-code">/consultar</code>) sem login.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>04</strong></td>
+            <td><code class="inline-code">etapa4_updates.sql</code></td>
+            <td>Adiciona as colunas <code class="inline-code">justificativa_recusa</code> e <code class="inline-code">analisado_fluxo</code> em <code class="inline-code">public.submissoes</code> e ajusta políticas RLS de operação autenticada para triagem de relatos e vínculo com ações.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>05</strong></td>
+            <td><code class="inline-code">etapa5_updates.sql</code></td>
+            <td>Cria a função <code class="inline-code">sync_acao_kanban_status()</code> e a trigger <code class="inline-code">trg_sync_acao_kanban_status</code> em <code class="inline-code">acoes_kanban</code>: ao concluir um card no Kanban, marca os relatos vinculados como <code class="inline-code">solucionado</code> e <strong>credita automaticamente +10 pontos (Ideia) ou +5 pontos (Melhoria)</strong> ao autor identificado.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>06</strong></td>
+            <td><code class="inline-code">formularios_oficiais.sql</code></td>
+            <td>Adiciona <code class="inline-code">etapa</code> e <code class="inline-code">placeholder</code> em <code class="inline-code">configuracao_formulario</code>, habilita novos tipos de campo (<code class="inline-code">selecao_unica</code>, <code class="inline-code">selecao_multipla</code>, <code class="inline-code">area_dinamica</code>, <code class="inline-code">identificacao_condicional</code>) e popula as perguntas oficiais dos 2 formulários (Melhoria e Inovação em 3 etapas).</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>07</strong></td>
+            <td><code class="inline-code">etapas_kanban.sql</code></td>
+            <td>Cria a tabela dinâmica <code class="inline-code">public.etapas_kanban</code> com RLS, remove a trava estática de status em <code class="inline-code">acoes_kanban</code> e popula as 6 colunas padrão do quadro Kanban (<em>Em Análise</em>, <em>Aprovado</em>, <em>Em Execução</em>, <em>Em Verificação</em>, <em>Concluído</em> e <em>Recusado</em>).</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>08</strong></td>
+            <td><code class="inline-code">impacto_esforco_updates.sql</code></td>
+            <td>Adiciona à tabela <code class="inline-code">public.acoes_kanban</code> as colunas do segundo método de priorização (<strong>Matriz Impacto × Esforço</strong>): <code class="inline-code">modelo_priorizacao</code>, <code class="inline-code">impacto</code>, <code class="inline-code">esforco</code> e <code class="inline-code">score_impacto_esforco</code>.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>09</strong></td>
+            <td><code class="inline-code">melhoria_continua_updates.sql</code></td>
+            <td>Adiciona em <code class="inline-code">public.acoes_kanban</code> as colunas do módulo de <strong>Melhoria Contínua</strong> (verificação pós-conclusão): <code class="inline-code">status_eficacia</code>, <code class="inline-code">data_verificacao</code>, <code class="inline-code">avaliador_eficacia_id</code>, <code class="inline-code">avaliador_eficacia_nome</code> e <code class="inline-code">parecer_eficacia</code>.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><code class="inline-code">processos_fluxos.sql</code></td>
+            <td>Cria a tabela <code class="inline-code">public.processos_fluxos</code> (módulo <strong>Mapeamento de Processos</strong>), configura políticas RLS para Gestores/Diretoria e insere o seed oficial do <strong>Fluxo Padrão de OS (Pedido à Entrega)</strong> com 4 etapas e checklists completos.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>11</strong></td>
+            <td><code class="inline-code">melhoria_continua_eficacia.sql</code></td>
+            <td>Reforça as constraints de <code class="inline-code">status_eficacia</code> (<code class="inline-code">aguardando_verificacao</code>, <code class="inline-code">eficaz</code>, <code class="inline-code">necessita_ajuste</code>) e políticas RLS de auditoria de eficácia na tabela <code class="inline-code">acoes_kanban</code>.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><strong>12</strong></td>
+            <td><code class="inline-code">rls_colaborador_area.sql</code></td>
+            <td>Consolida as políticas RLS finais (<code class="inline-code">submissoes_select_roles</code> e <code class="inline-code">acoes_kanban_select_roles</code>), permitindo que colaboradores logados acompanhem no <strong>Meu Painel</strong> seus próprios relatos e as ações da sua área, mantendo o escopo de Gestores e Diretoria.</td>
+            <td><span class="pill pill-verde">Obrigatório</span></td>
+          </tr>
+          <tr>
+            <td><em>13</em></td>
+            <td><code class="inline-code">seed_teste_estresse.sql</code></td>
+            <td><em>(Apenas para Homologação/Demonstração)</em> Popula 14 ações no Kanban e 35 relatos simulados. <strong>Não execute no banco de produção definitivo se desejar iniciar a operação limpa (zerada).</strong></td>
+            <td><span class="pill pill-ambar">Opcional</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ========================================================================
+         SEÇÃO 4 — CRIAÇÃO DO PRIMEIRO USUÁRIO MASTER (PERFIL DIRETORIA)
+         ======================================================================== -->
+    <section class="page-break">
+      <div class="section-banner">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 04 de 06</span>
+          <span class="section-meta">Bootstrap do Administrador Inicial</span>
+        </div>
+        <div class="section-main-title">4. Criação do Primeiro Usuário Master (Perfil Diretoria)</div>
+        <p class="section-subtitle">Como criar o primeiro acesso de nível Diretoria no Supabase para destravar o painel de Administração.</p>
+      </div>
+
+      <p>
+        Por regra de segurança da trigger <code class="inline-code">on_auth_user_created</code>, qualquer conta criada diretamente no banco inicia com o perfil básico <code class="inline-code">'colaborador'</code>. Para que a Diretoria ou a TI acesse o módulo <strong>Administração</strong> (<code class="inline-code">/admin</code>) pela primeira vez, siga os 3 passos abaixo:
+      </p>
+
+      <h3 class="sub-title">Passo 4.1 — Criar o Usuário no Painel Authentication do Supabase</h3>
+      <ol>
+        <li>No menu lateral esquerdo do painel do Supabase, clique em <strong>Authentication</strong> ➔ <strong>Users</strong>.</li>
+        <li>No canto superior direito, clique no botão <strong>Add user</strong> ➔ <strong>Create new user</strong>.</li>
+        <li>Preencha os dados da primeira conta administrativa:
+          <ul>
+            <li><strong>Email Address:</strong> informe o e-mail da Diretoria ou do Administrador Master (ex.: <code class="inline-code">diretoria@metalurgicagr.com.br</code>).</li>
+            <li><strong>Password:</strong> defina uma senha segura (mínimo de 6 caracteres).</li>
+            <li><strong>Auto Confirm User:</strong> <strong>DEIXE MARCADO (Ativado)</strong> — isso confirma o usuário imediatamente sem depender de envio de e-mail externo.</li>
+          </ul>
+        </li>
+        <li>Clique em <strong>Create user</strong>. A trigger automática criará o registro espelho na tabela <code class="inline-code">public.usuarios</code>.</li>
+      </ol>
+
+      <h3 class="sub-title">Passo 4.2 — Elevar a Conta para o Nível Máximo (<code class="inline-code">diretoria</code>) no SQL Editor</h3>
+      <p>
+        Abra o <strong>SQL Editor</strong> no Supabase, clique em <strong>+ New query</strong>, substitua o e-mail abaixo pelo e-mail cadastrado no Passo 4.1 e clique em <strong>Run</strong>:
+      </p>
+
+      <div class="code-panel sql-panel">
+        <div class="code-panel-header">
+          <span>SQL Editor — Elevação do Primeiro Usuário Master para Perfil Diretoria</span>
+          <button type="button" class="btn-copy-code" onclick="copyCode(this)">Copiar SQL</button>
+        </div>
+        <pre class="code-content">-- 1. Eleva o primeiro usuário criado no Auth para o perfil máximo ('diretoria')
+UPDATE public.usuarios
+SET
+  role = 'diretoria',
+  nome = 'Diretoria Metalúrgica GR',
+  updated_at = NOW()
+WHERE email = 'diretoria@metalurgicagr.com.br';
+
+-- 2. (Alternativa de segurança com INSERT ... ON CONFLICT caso tenha criado o usuário antes da trigger)
+INSERT INTO public.usuarios (id, nome, email, role)
+SELECT id, 'Diretoria Metalúrgica GR', email, 'diretoria'
+FROM auth.users
+WHERE email = 'diretoria@metalurgicagr.com.br'
+ON CONFLICT (id) DO UPDATE
+SET
+  role = 'diretoria',
+  nome = EXCLUDED.nome,
+  updated_at = NOW();</pre>
+      </div>
+
+      <div class="callout navy">
+        <span class="callout-title">REGRA FUNDAMENTAL: Apenas este 1º usuário é configurado no Supabase!</span>
+        Você <strong>não precisará repetir esse processo no Supabase</strong> para mais nenhum funcionário da fábrica. Assim que fizer login no sistema web com esta conta Master (<code class="inline-code">diretoria</code>), <strong>todos os demais Diretores, Gestores de Área e Colaboradores</strong> serão cadastrados diretamente com 1 clique pela interface gráfica do sistema na aba <strong>Administração ➔ Usuários e Permissões ➔ botão <code class="inline-code">+ Novo Usuário</code></strong>.
+      </div>
+
+      <!-- ======================================================================
+           SEÇÃO 5 — PUBLICAÇÃO E CONFIGURAÇÃO DE AMBIENTE NA VERCEL (DEPLOY)
+           ====================================================================== -->
+      <div class="section-banner" style="margin-top: 22px;">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 05 de 06</span>
+          <span class="section-meta">Deploy Contínuo &amp; Variáveis de Ambiente</span>
+        </div>
+        <div class="section-main-title">5. Publicação e Configuração de Ambiente na Vercel</div>
+        <p class="section-subtitle">Importação do repositório GitHub, cadastro das chaves do Supabase e configuração das URLs de autenticação.</p>
+      </div>
+
+      <h3 class="sub-title">Passo 5.1 — Importar o Repositório do GitHub na Vercel</h3>
+      <ol>
+        <li>Acesse <strong>vercel.com/dashboard</strong> e clique em <strong>Add New...</strong> ➔ <strong>Project</strong>.</li>
+        <li>Na lista <strong>Import Git Repository</strong>, localize o repositório <code class="inline-code">metalurgicagr</code> (ou <code class="inline-code">inova-gr</code>) da conta da Metalúrgica GR e clique em <strong>Import</strong>.</li>
+        <li>Mantenha o <strong>Framework Preset</strong> como <code class="inline-code">Next.js</code> e abra a aba <strong>Environment Variables</strong> antes de clicar em Deploy.</li>
+      </ol>
+
+      <h3 class="sub-title">Passo 5.2 — Tabela Exata de Variáveis de Ambiente na Vercel (<code class="inline-code">Settings ➔ Environment Variables</code>)</h3>
+      <p>
+        No painel do Supabase, acesse <strong>Project Settings (ícone de engrenagem no menu lateral) ➔ API</strong>. Copie os valores e cadastre as <strong>3 variáveis de ambiente utilizadas pelo código-fonte</strong> na Vercel (marcando <em>Production</em>, <em>Preview</em> e <em>Development</em>):
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 31%;">Variável na Vercel (<code class="inline-code">Key</code>)</th>
+            <th style="width: 34%;">Onde Copiar no Supabase (<code class="inline-code">Project Settings ➔ API</code>)</th>
+            <th style="width: 35%;">Função Real no Código-Fonte (<code class="inline-code">src/</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline-code">NEXT_PUBLIC_SUPABASE_URL</code></td>
+            <td>Seção <strong>Project URL</strong><br />(ex.: <code class="inline-code">https://xyzcompany.supabase.co</code>)</td>
+            <td>Conecta o cliente web, o <code class="inline-code">middleware.ts</code> e as Server Actions ao endereço da instância do projeto no Supabase.</td>
+          </tr>
+          <tr>
+            <td><code class="inline-code">NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td>
+            <td>Seção <strong>Project API keys</strong> ➔ chave <code class="inline-code">anon</code> / <code class="inline-code">public</code><br /><em>(O código também aceita <code class="inline-code">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> como fallback)</em></td>
+            <td>Chave pública segura que opera respeitando todas as travas de segurança <strong>RLS</strong> por perfil e área industrial.</td>
+          </tr>
+          <tr>
+            <td><code class="inline-code">SUPABASE_SERVICE_ROLE_KEY</code></td>
+            <td>Seção <strong>Project API keys</strong> ➔ chave <code class="inline-code">service_role</code> / <code class="inline-code">secret</code><br /><em>(Clique em Reveal para copiar • Uso restrito no servidor)</em></td>
+            <td>Usada exclusivamente no servidor (<code class="inline-code">src/app/(dashboard)/admin/actions.ts</code> e <code class="inline-code">src/app/api/admin/usuarios/route.ts</code>) para que o botão <strong>+ Novo Usuário</strong> crie contas já confirmadas sem deslogar a Diretoria.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-panel env-panel">
+        <div class="code-panel-header">
+          <span>Modelo de Preenchimento das Variáveis de Ambiente (.env.local / Painel Vercel)</span>
+          <button type="button" class="btn-copy-code" onclick="copyCode(this)">Copiar Modelo</button>
+        </div>
+        <pre class="code-content">NEXT_PUBLIC_SUPABASE_URL=https://seu-id-do-projeto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</pre>
+      </div>
+
+      <p>
+        Após adicionar as 3 variáveis acima, clique em <strong>Deploy</strong>. Em cerca de 1 minuto a Vercel finalizará a compilação e gerará o domínio oficial HTTPS (ex.: <code class="inline-code">https://inova-gr.vercel.app</code>).
+      </p>
+
+      <h3 class="sub-title">Passo 5.3 — Configurar Site URL e Redirect URLs no Supabase</h3>
+      <ol>
+        <li>Copie o endereço final da aplicação gerado pela Vercel (ex.: <code class="inline-code">https://inova-gr.vercel.app</code>).</li>
+        <li>No painel do Supabase, acesse <strong>Authentication ➔ URL Configuration</strong>.</li>
+        <li>Em <strong>Site URL</strong>, cole a URL principal da aplicação: <code class="inline-code">https://inova-gr.vercel.app</code></li>
+        <li>Em <strong>Redirect URLs</strong>, clique em <strong>Add URL</strong>, informe <code class="inline-code">https://inova-gr.vercel.app/**</code> e clique em <strong>Save changes</strong>.</li>
+      </ol>
+    </section>
+
+    <!-- ========================================================================
+         SEÇÃO 6 — CHECKLIST FINAL DE GO-LIVE (PÓS-IMPLANTAÇÃO)
+         ======================================================================== -->
+    <section class="page-break">
+      <div class="section-banner">
+        <div class="section-banner-top">
+          <span class="section-badge">Etapa 06 de 06</span>
+          <span class="section-meta">Homologação Final &amp; Liberação para a Fábrica</span>
+        </div>
+        <div class="section-main-title">6. Checklist Final de Go-Live (Pós-Implantação)</div>
+        <p class="section-subtitle">Roteiro de validação em 5 passos para liberar o Sistema Inova GR para operação na Metalúrgica GR.</p>
+      </div>
+
+      <p>
+        Com a aplicação publicada na Vercel e o banco configurado no Supabase, execute os <strong>5 passos de validação abaixo</strong> na ordem indicada para concluir a implantação oficial:
+      </p>
+
+      <div class="checklist-list">
+        <label class="checklist-item">
+          <input type="checkbox" class="checklist-checkbox" />
+          <div class="checklist-body">
+            <strong>Passo 1 — Login com o Usuário Master (Perfil Diretoria)</strong>
+            <p>
+              Acesse <code class="inline-code">https://&lt;dominio-da-vercel&gt;/login</code> e entre com o e-mail e a senha do Usuário Master configurado na Etapa 4. Verifique se o crachá superior exibe <strong>Diretoria</strong> e se todas as 8 abas do menu lateral estão visíveis (incluindo <em>Painel Executivo</em> e <em>Administração</em>).
+            </p>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="checklist-checkbox" />
+          <div class="checklist-body">
+            <strong>Passo 2 — Cadastro das Áreas / Departamentos em Administração</strong>
+            <p>
+              No menu lateral, acesse <strong>Administração</strong> (<code class="inline-code">/admin</code>) ➔ aba <strong>Áreas / Departamentos</strong>. Cadastre todos os setores reais da Metalúrgica GR (ex.: <em>Comercial / Vendas</em>, <em>Engenharia / Projetos</em>, <em>Produção</em>, <em>Qualidade</em>, <em>Manutenção</em>, <em>Expedição / Logística</em>, <em>Administrativo</em>) e mantenha-os com status <strong>Ativa</strong>. Essas áreas alimentarão automaticamente a caixa de seleção do formulário público.
+            </p>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="checklist-checkbox" />
+          <div class="checklist-body">
+            <strong>Passo 3 — Criação dos Usuários Gestores e Colaboradores pela Interface</strong>
+            <p>
+              Em <strong>Administração</strong> ➔ aba <strong>Usuários e Permissões</strong>, clique no botão <strong><code class="inline-code">+ Novo Usuário</code></strong>. Cadastre os líderes de cada setor com o perfil <strong>Gestor de Área</strong> (vinculando cada um à sua Área criada no Passo 2) e cadastre os colaboradores com o perfil <strong>Colaborador</strong>.
+            </p>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="checklist-checkbox" />
+          <div class="checklist-body">
+            <strong>Passo 4 — Revisão do Fluxo Padrão em Mapeamento de Processos</strong>
+            <p>
+              No menu lateral, acesse <strong>Mapeamento de Processos</strong> (<code class="inline-code">/fluxo-os</code>). Confirme que o <strong>Fluxo Padrão de OS (Pedido à Entrega)</strong> está carregado com suas 4 etapas (<em>1. Pedido</em>, <em>2. Orçamento e desenho</em>, <em>3. Produção</em> e <em>4. Entrega</em>). Caso deseje personalizar itens do checklist ou cadastrar novos fluxos departamentais, utilize os botões <strong>Editar Fluxo</strong> ou <strong>+ Novo Processo</strong>.
+            </p>
+          </div>
+        </label>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="checklist-checkbox" />
+          <div class="checklist-body">
+            <strong>Passo 5 — Teste de Envio Público via <code class="inline-code">/enviar</code> e Geração do QR Code para o Chão de Fábrica</strong>
+            <p>
+              Clique no botão <strong>QR Code do Formulário</strong> no cabeçalho do sistema e imprima os cartazes A4 para fixação nos murais da fábrica. Escaneie o QR Code com a câmera do celular (que abrirá <code class="inline-code">/enviar</code> sem exigir login), envie uma proposta de teste, anote o protocolo gerado (ex.: <code class="inline-code">#0001</code>), teste a consulta em <code class="inline-code">/consultar</code> e confirme a chegada do relato na fila <strong>Relatos</strong> (<code class="inline-code">/triagem</code>).
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <div class="callout">
+        <span class="callout-title">Manutenção e Evolução Contínua Simplificada</span>
+        Sempre que a equipe de TI realizar qualquer atualização futura na branch <code class="inline-code">main</code> do repositório no GitHub da Metalúrgica GR, a <strong>Vercel</strong> detectará o commit automaticamente, executará a verificação de tipos (<code class="inline-code">next build</code>) e publicará a nova versão em produção sem nenhuma queda de serviço (<em>Zero-Downtime Deployment</em>).
+      </div>
+
+      <!-- Assinatura Institucional EXPA Consulting + Metalúrgica GR -->
+      <div class="signature-footer">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <img
+            src="../public/logopreta.png"
+            alt="Metalúrgica GR"
+            style="height: 40px; width: auto; object-fit: contain;"
+            onerror="if(this.src.indexOf('/public/logopreta.png')===-1){this.src='/public/logopreta.png';}else{this.style.display='none';}"
+          />
+          <div class="brand-divider" style="height: 32px;"></div>
+          <div class="expa-logo-box">
+            <img
+              src="./expa-logo.png"
+              alt="EXPA Consulting"
+              style="height: 36px; width: auto; object-fit: contain;"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="expa-logo-fallback" style="padding: 4px 10px; font-size: 10.5px;">
+              EXPA CONSULTING
+            </span>
+          </div>
+        </div>
+        <div style="text-align: right; font-size: 11px; color: var(--muted);">
+          <strong style="color: var(--navy-expa); display: block; font-size: 12px;">Assinado Tecnicamente por EXPA Consulting</strong>
+          Manual Oficial de Implantação e Infraestrutura • Sistema Inova GR (Metalúrgica GR)
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function copyCode(button) {
+      var panel = button.closest('.code-panel');
+      if (!panel) return;
+      var pre = panel.querySelector('.code-content');
+      if (!pre) return;
+      var text = pre.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var original = button.innerText;
+          button.innerText = 'Copiado!';
+          setTimeout(function () {
+            button.innerText = original;
+          }, 1800);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

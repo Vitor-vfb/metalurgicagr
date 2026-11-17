@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { AlertCircle, CheckCircle2, XCircle, ChevronDown } from "lucide-react";
 import type {
   AcaoKanban,
@@ -18,6 +18,10 @@ import type {
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import {
+  filterAndSortUsuariosByArea,
+  formatUsuarioResponsavelOption,
+} from "./acaoResponsavelUtils";
 import {
   calculateGutScore,
   calculateImpactoEsforcoScore,
@@ -102,6 +106,26 @@ export function AcaoDetalheModal({
   const [status, setStatus] = useState<StatusAcaoKanban>("em_analise");
   const [areaResponsavelId, setAreaResponsavelId] = useState("");
   const [responsavelId, setResponsavelId] = useState("");
+
+  const usuariosResponsavelFiltrados = useMemo(
+    () =>
+      filterAndSortUsuariosByArea(usuarios, areaResponsavelId, areasAtivas),
+    [usuarios, areaResponsavelId, areasAtivas]
+  );
+
+  function handleAreaResponsavelChange(novaAreaId: string) {
+    setAreaResponsavelId(novaAreaId);
+    if (responsavelId) {
+      const usuariosNovaArea = filterAndSortUsuariosByArea(
+        usuarios,
+        novaAreaId,
+        areasAtivas
+      );
+      if (!usuariosNovaArea.some((u) => u.id === responsavelId)) {
+        setResponsavelId("");
+      }
+    }
+  }
   const [gutG, setGutG] = useState<number | null>(null);
   const [gutU, setGutU] = useState<number | null>(null);
   const [gutT, setGutT] = useState<number | null>(null);
@@ -508,7 +532,9 @@ function getRelatoStr(
                     </label>
                     <select
                       value={areaResponsavelId}
-                      onChange={(e) => setAreaResponsavelId(e.target.value)}
+                      onChange={(e) =>
+                        handleAreaResponsavelChange(e.target.value)
+                      }
                       className="w-full h-10 px-3 text-sm bg-white text-[#292D30] border border-gray-300 rounded-lg focus:outline-none focus:border-[#526B60] focus:ring-1 focus:ring-[#526B60]"
                     >
                       <option value="">Selecionar área</option>
@@ -538,11 +564,18 @@ function getRelatoStr(
                       }`}
                     >
                       <option value="">Selecionar responsável</option>
-                      {usuarios.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.nome}
+                      {areaResponsavelId.trim() !== "" &&
+                      usuariosResponsavelFiltrados.length === 0 ? (
+                        <option value="" disabled>
+                          Nenhum usuário cadastrado nesta área
                         </option>
-                      ))}
+                      ) : (
+                        usuariosResponsavelFiltrados.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {formatUsuarioResponsavelOption(u)}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
                 </div>

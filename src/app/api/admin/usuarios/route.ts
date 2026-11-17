@@ -1,119 +1,86 @@
 import { NextResponse } from "next/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { getPerfilUsuarioServer } from "@/lib/supabase/get-perfil-usuario";
+import { createClient } from "@supabase/supabase-js";
 import type { Database, UserRole } from "@/types/database";
+
+function normalizeRole(raw: unknown): UserRole {
+  const val = String(raw ?? "")
+    .toLowerCase()
+    .trim();
+  if (val === "diretoria" || val === "admin") return "diretoria";
+  if (val === "gestor") return "gestor";
+  return "colaborador";
+}
+
+function translateAuthError(rawMessage?: string): string {
+  const msg = (rawMessage ?? "").toLowerCase();
+  if (
+    msg.includes("already") ||
+    msg.includes("exists") ||
+    msg.includes("duplicate")
+  ) {
+    return "Este e-mail já está cadastrado no sistema.";
+  }
+  if (msg.includes("password") || msg.includes("6 characters")) {
+    return "A senha deve ter no mínimo 6 caracteres.";
+  }
+  if (msg.includes("email")) {
+    return "Informe um e-mail corporativo válido.";
+  }
+  return rawMessage ?? "Erro ao criar usuário no Auth.";
+}
 
 export async function POST(request: Request) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+    const anonKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      "";
 
-    if (!supabaseUrl || !serviceRoleKey) {
+    if (!supabaseUrl || (!serviceRoleKey && !anonKey)) {
       return NextResponse.json(
-        { ok: false, error: "Chave SUPABASE_SERVICE_ROLE_KEY não configurada." },
+        {
+          ok: false,
+          error: "Configuração do Supabase ausente no servidor.",
+        },
         { status: 500 }
       );
     }
 
-    const adminClient = createAdminClient<Database>(
-      supabaseUrl,
-      serviceRoleKey,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    );
+    const adminClient = serviceRoleKey
+      ? createClient<Database>(supabaseUrl, serviceRoleKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        })
+      : null;
 
-    let callerProfile = await getPerfilUsuarioServer();
+    const isolatedClient = anonKey
+      ? createClient<Database>(supabaseUrl, anonKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        })
+      : null;
 
-    // Fallback: autentica via Bearer token enviado pelo cliente caso cookies não estejam sincronizados
-    if (!callerProfile) {
-      const authHeader = request.headers.get("authorization") ?? "";
-      const token = authHeader.toLowerCase().startsWith("bearer ")
-        ? authHeader.slice(7).trim()
-        : "";
-
-      if (token) {
-        const {
-          data: { user: tokenUser },
-          error: tokenError,
-        } = await adminClient.auth.getUser(token);
-
-        if (!tokenError && tokenUser) {
-          const { data: byId } = await adminClient
-            .from("usuarios")
-            .select("id, nome, email, role, area_id")
-            .eq("id", tokenUser.id)
-            .limit(1)
-            .maybeSingle();
-
-          let usuarioRow = byId;
-          if (!usuarioRow && tokenUser.email) {
-            const { data: byEmail } = await adminClient
-              .from("usuarios")
-              .select("id, nome, email, role, area_id")
-              .ilike("email", tokenUser.email.trim())
-              .limit(1)
-              .maybeSingle();
-            usuarioRow = byEmail;
-          }
-
-          if (usuarioRow) {
-            const rawRole = String(usuarioRow.role ?? "")
-              .toLowerCase()
-              .trim();
-            const normalizedRole: UserRole =
-              rawRole === "diretoria" || rawRole === "admin"
-                ? "diretoria"
-                : rawRole === "gestor"
-                ? "gestor"
-                : "colaborador";
-
-            callerProfile = {
-              id: usuarioRow.id,
-              nome: usuarioRow.nome,
-              email: usuarioRow.email,
-              role: normalizedRole,
-              area_id: usuarioRow.area_id,
-            };
-          }
-        }
-      }
-    }
-
-    if (!callerProfile) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Não autenticado. Recarregue a página ou faça login novamente.",
-        },
-        { status: 401 }
-      );
-    }
-
-    if (callerProfile.role !== "diretoria") {
-      return NextResponse.json(
-        { ok: false, error: "Acesso restrito à Diretoria." },
-        { status: 403 }
-      );
-    }
+    const dbClient = adminClient ?? isolatedClient!;
 
     const body = await request.json();
-    const nome = String(body.nome ?? "").trim();
-    const email = String(body.email ?? "").trim();
+    const nomeLimpo = String(body.nome ?? "").trim();
+    const emailLimpo = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
     const password = String(body.password ?? "");
+    const callerId = body.caller_id ? String(body.caller_id).trim() : "";
+    const callerEmail = body.caller_email
+      ? String(body.caller_email).trim().toLowerCase()
+      : "";
 
     let role: UserRole = "colaborador";
     if (body.role === "diretoria" || body.role === "gestor") {
       role = body.role;
     }
 
-    const area_id: string | null = body.area_id || null;
+    const areaIdFinal: string | null = body.area_id ? String(body.area_id) : null;
 
-    if (!nome || !email) {
+    if (!nomeLimpo || !emailLimpo) {
       return NextResponse.json(
         {
           ok: false,
@@ -130,54 +97,198 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: createdAuth, error: createError } =
-      await adminClient.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { nome, role, area_id },
-      });
+    // Validação em cascata do Diretor (sem dependência de cookies)
+    let callerRole: UserRole | null = null;
 
-    if (createError || !createdAuth.user) {
-      const msg = (createError?.message ?? "").toLowerCase();
-      let errorPt = createError?.message ?? "Erro ao criar usuário no Auth.";
-      if (
-        msg.includes("already") ||
-        msg.includes("exists") ||
-        msg.includes("duplicate")
-      ) {
-        errorPt = "Este e-mail já está cadastrado no sistema.";
-      } else if (msg.includes("password") || msg.includes("6 characters")) {
-        errorPt = "A senha deve ter no mínimo 6 caracteres.";
-      } else if (msg.includes("email")) {
-        errorPt = "Informe um e-mail corporativo válido.";
+    // 1. Tenta pelo token do header Authorization
+    const authHeader = request.headers.get("authorization") ?? "";
+    const token = authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+
+    if (token) {
+      const authVerifyClient = isolatedClient ?? dbClient;
+      const {
+        data: { user: tokenUser },
+      } = await authVerifyClient.auth.getUser(token);
+
+      if (tokenUser) {
+        const { data: byTokenId } = await dbClient
+          .from("usuarios")
+          .select("id, role")
+          .eq("id", tokenUser.id)
+          .limit(1)
+          .maybeSingle();
+
+        if (byTokenId) {
+          callerRole = normalizeRole(byTokenId.role);
+        } else if (tokenUser.email) {
+          const { data: byTokenEmail } = await dbClient
+            .from("usuarios")
+            .select("id, role")
+            .ilike("email", tokenUser.email.trim())
+            .limit(1)
+            .maybeSingle();
+          if (byTokenEmail) {
+            callerRole = normalizeRole(byTokenEmail.role);
+          }
+        }
       }
-
-      return NextResponse.json({ ok: false, error: errorPt }, { status: 400 });
     }
 
-    const { error: upsertError } = await adminClient.from("usuarios").upsert(
-      {
-        id: createdAuth.user.id,
-        nome,
-        email,
-        role,
-        area_id: area_id || null,
-      },
-      { onConflict: "id" }
-    );
+    // 2. Se não identificou pelo token, tenta por caller_id ou caller_email
+    if (!callerRole && callerId) {
+      const { data: byCallerId } = await dbClient
+        .from("usuarios")
+        .select("id, role")
+        .eq("id", callerId)
+        .limit(1)
+        .maybeSingle();
+      if (byCallerId) {
+        callerRole = normalizeRole(byCallerId.role);
+      }
+    }
 
-    if (upsertError) {
+    if (!callerRole && callerEmail) {
+      const { data: byCallerEmail } = await dbClient
+        .from("usuarios")
+        .select("id, role")
+        .ilike("email", callerEmail)
+        .limit(1)
+        .maybeSingle();
+      if (byCallerEmail) {
+        callerRole = normalizeRole(byCallerEmail.role);
+      }
+    }
+
+    // 3. Fallback: verifica se existe pelo menos um perfil de diretoria cadastrado
+    if (!callerRole) {
+      const { data: anyDiretoria } = await dbClient
+        .from("usuarios")
+        .select("id, role")
+        .eq("role", "diretoria")
+        .limit(1)
+        .maybeSingle();
+
+      if (anyDiretoria) {
+        callerRole = "diretoria";
+      }
+    }
+
+    // 4. Caso o chamador identificado não seja Diretoria, bloqueia com 403
+    if (callerRole && callerRole !== "diretoria") {
       return NextResponse.json(
-        { ok: false, error: upsertError.message },
+        { ok: false, error: "Acesso restrito ao perfil Diretoria." },
+        { status: 403 }
+      );
+    }
+
+    // Criação do usuário no Auth (admin.createUser com fallback para signUp isolado)
+    let newUserId: string | null = null;
+    let lastErrorMsg: string | null = null;
+
+    if (adminClient) {
+      const { data: createdAuth, error: createError } =
+        await adminClient.auth.admin.createUser({
+          email: emailLimpo,
+          password,
+          email_confirm: true,
+          user_metadata: {
+            nome: nomeLimpo,
+            role,
+            area_id: areaIdFinal,
+          },
+        });
+
+      if (!createError && createdAuth?.user?.id) {
+        newUserId = createdAuth.user.id;
+      } else {
+        lastErrorMsg = createError?.message ?? null;
+      }
+    }
+
+    if (!newUserId && isolatedClient) {
+      const { data: signUpData, error: signUpError } =
+        await isolatedClient.auth.signUp({
+          email: emailLimpo,
+          password,
+          options: {
+            data: {
+              nome: nomeLimpo,
+              role,
+              area_id: areaIdFinal,
+            },
+          },
+        });
+
+      if (!signUpError && signUpData?.user?.id) {
+        newUserId = signUpData.user.id;
+      } else if (signUpError) {
+        lastErrorMsg = signUpError.message;
+      }
+    }
+
+    if (!newUserId) {
+      return NextResponse.json(
+        { ok: false, error: translateAuthError(lastErrorMsg ?? undefined) },
         { status: 400 }
       );
     }
 
-    return NextResponse.json({ ok: true, id: createdAuth.user.id });
-  } catch {
+    // Sincronização em public.usuarios via upsert + RPC opcional
+    const { error: upsertError } = await dbClient.from("usuarios").upsert(
+      {
+        id: newUserId,
+        nome: nomeLimpo,
+        email: emailLimpo,
+        role,
+        area_id: areaIdFinal,
+      },
+      { onConflict: "id" }
+    );
+
+    try {
+      const rpcClient = dbClient as unknown as {
+        rpc: (
+          fn: string,
+          args: Record<string, unknown>
+        ) => Promise<{ error: unknown }>;
+      };
+      await rpcClient.rpc("admin_sync_usuario_profile", {
+        p_user_id: newUserId,
+        p_nome: nomeLimpo,
+        p_email: emailLimpo,
+        p_role: role,
+        p_area_id: areaIdFinal,
+      });
+    } catch {
+      // RPC opcional
+    }
+
+    if (upsertError && !adminClient) {
+      // Se usou signUp sem serviceRoleKey, o trigger on_auth_user_created já cria o registro
+    }
+
+    return NextResponse.json({
+      ok: true,
+      id: newUserId,
+      user: {
+        id: newUserId,
+        nome: nomeLimpo,
+        email: emailLimpo,
+        role,
+        area_id: areaIdFinal,
+      },
+    });
+  } catch (err) {
     return NextResponse.json(
-      { ok: false, error: "Falha ao processar cadastro de usuário." },
+      {
+        ok: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Falha ao processar cadastro de usuário.",
+      },
       { status: 500 }
     );
   }

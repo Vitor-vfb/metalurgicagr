@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Card } from "./Card";
+
+const openModalStack: string[] = [];
 
 type ModalMaxWidth = "md" | "lg" | "2xl" | "3xl";
 
@@ -22,6 +24,7 @@ export interface ModalProps {
   footer?: React.ReactNode;
   maxWidth?: ModalMaxWidth;
   zIndexClassName?: string;
+  backdropClassName?: string;
   bodyClassName?: string;
   children: React.ReactNode;
 }
@@ -34,21 +37,35 @@ export function Modal({
   footer,
   maxWidth = "2xl",
   zIndexClassName = "z-[9999]",
+  backdropClassName = "bg-black/60 backdrop-blur-[1px]",
   bodyClassName = "p-6 overflow-y-auto space-y-5 flex-1",
   children,
 }: ModalProps) {
+  const modalId = useId();
+
   useEffect(() => {
     if (!open) return;
 
+    openModalStack.push(modalId);
+
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if (
+        e.key === "Escape" &&
+        openModalStack[openModalStack.length - 1] === modalId
+      ) {
         onClose();
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      const idx = openModalStack.lastIndexOf(modalId);
+      if (idx !== -1) {
+        openModalStack.splice(idx, 1);
+      }
+    };
+  }, [open, onClose, modalId]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -57,7 +74,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center bg-black/60 backdrop-blur-[1px] p-4`}
+      className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center ${backdropClassName} p-4`}
     >
       <Card
         padding="none"
